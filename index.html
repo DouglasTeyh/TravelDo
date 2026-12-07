@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TravelDo — Planejador de Viagem</title>
+  <title>TravelDo</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -23,7 +23,6 @@
       --accent: #d94e28;
       --accent-soft: #fdf0ec;
       --done: #1f7a4c;
-      --done-soft: #eaf6ef;
       --danger: #b91c1c;
       --radius: 10px;
     }
@@ -35,185 +34,238 @@
       background: var(--paper);
       color: var(--ink);
       min-height: 100vh;
-      padding: 28px 16px 80px;
       line-height: 1.45;
       -webkit-font-smoothing: antialiased;
     }
 
-    .wrap {
-      max-width: 780px;
+    /* Clean Sticky Navbar */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(246, 244, 239, 0.92);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .nav-inner {
+      max-width: 860px;
       margin: 0 auto;
-    }
-
-    /* Editable affordance */
-    [contenteditable="true"] {
-      outline: none;
-      border-radius: 4px;
-      transition: background 0.15s, box-shadow 0.15s;
-    }
-    [contenteditable="true"]:hover {
-      background: rgba(217, 78, 40, 0.06);
-    }
-    [contenteditable="true"]:focus {
-      background: var(--surface);
-      box-shadow: 0 0 0 2px var(--accent);
-      padding-inline: 4px;
-    }
-
-    /* Editorial Masthead */
-    .masthead {
-      border-bottom: 1px solid var(--rule-strong);
-      padding: 8px 0 20px;
-      margin-bottom: 18px;
-    }
-
-    /* Floating Label Fields (Auth) */
-    .fl-group {
-      position: relative;
-      width: 100%;
-    }
-    .fl-group input {
-      width: 100%;
-      padding: 18px 14px 8px;
-      border: 1px solid var(--rule-strong);
-      background: var(--paper);
-      color: var(--ink);
-      border-radius: 8px;
-      font-family: inherit;
-      font-size: 0.94rem;
-      outline: none;
-      transition: border-color 0.18s, background 0.18s, box-shadow 0.18s;
-    }
-    .fl-group input:focus {
-      border-color: var(--ink);
-      background: var(--surface);
-      box-shadow: 0 0 0 3px rgba(24, 24, 27, 0.08);
-    }
-    .fl-group input.invalid {
-      border-color: var(--danger);
-      background: #fef2f2;
-    }
-    .fl-group label {
-      position: absolute;
-      left: 14px;
-      top: 50%;
-      transform: translateY(-50%);
-      font-size: 0.92rem;
-      color: var(--ink-3);
-      pointer-events: none;
-      transition: top 0.16s ease, font-size 0.16s ease, color 0.16s ease;
-    }
-    .fl-group input:focus + label,
-    .fl-group input:not(:placeholder-shown) + label {
-      top: 9px;
-      transform: none;
-      font-size: 0.68rem;
-      font-weight: 600;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      color: var(--ink-2);
-    }
-    .fl-group input.invalid:focus + label,
-    .fl-group input.invalid:not(:placeholder-shown) + label {
-      color: var(--danger);
-    }
-
-    .meta-top {
+      padding: 12px 16px;
       display: flex;
+      align-items: center;
       justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .nav-left {
+      display: flex;
       align-items: center;
       gap: 10px;
-      flex-wrap: wrap;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.74rem;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--ink-2);
-      margin-bottom: 10px;
     }
 
-    .top-actions {
+    .brand {
+      font-weight: 700;
+      font-size: 1.05rem;
+      letter-spacing: -0.02em;
+      cursor: pointer;
+    }
+
+    .nav-back {
+      background: var(--surface);
+      border: 1px solid var(--rule-strong);
+      color: var(--ink);
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: none;
+    }
+    .nav-back:hover { border-color: var(--ink); }
+
+    .nav-center {
+      display: none;
+      gap: 4px;
+      background: var(--surface-alt);
+      padding: 3px;
+      border-radius: 8px;
+      border: 1px solid var(--rule);
+    }
+    .nav-center.visible { display: flex; }
+
+    .nav-tab {
+      background: transparent;
+      border: none;
+      color: var(--ink-2);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .nav-tab.active {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    }
+
+    .nav-right {
       display: flex;
       align-items: center;
+      gap: 6px;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--ink-2);
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .nav-btn:hover { background: var(--surface); color: var(--ink); border-color: var(--rule); }
+    .nav-btn.primary { background: var(--ink); color: var(--paper); }
+    .nav-btn.primary:hover { opacity: 0.9; border-color: var(--ink); }
+
+    .wrap {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 28px 16px 80px;
+    }
+
+    [contenteditable="true"] { outline: none; border-radius: 4px; }
+    [contenteditable="true"]:hover { background: rgba(217, 78, 40, 0.06); }
+    [contenteditable="true"]:focus { background: var(--surface); box-shadow: 0 0 0 2px var(--accent); padding-inline: 4px; }
+
+    /* Dashboard */
+    .dash-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 22px;
+    }
+    .dash-head h1 { font-size: 1.7rem; letter-spacing: -0.03em; }
+    .dash-head p { color: var(--ink-2); font-size: 0.9rem; }
+
+    .dash-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 14px;
+    }
+
+    .list-card {
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      cursor: pointer;
+      transition: border-color 0.15s, transform 0.15s;
+    }
+    .list-card:hover { border-color: var(--ink); transform: translateY(-2px); }
+
+    .list-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
       gap: 8px;
+    }
+    .list-card h3 { font-size: 1.05rem; letter-spacing: -0.01em; }
+    .list-card-sub { font-size: 0.84rem; color: var(--ink-2); }
+
+    .mod-pills {
+      display: flex;
+      gap: 5px;
       flex-wrap: wrap;
     }
-
-    .storage-tag {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 4px 9px;
-      border: 1px solid var(--rule-strong);
-      border-radius: 5px;
-      background: var(--surface);
-      color: var(--ink);
-      white-space: nowrap;
-    }
-
-    .storage-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: var(--done);
-    }
-
-    .btn-mini {
-      background: var(--surface);
-      border: 1px solid var(--rule-strong);
-      color: var(--ink);
-      padding: 4px 10px;
-      border-radius: 5px;
+    .mod-pill {
       font-family: 'JetBrains Mono', monospace;
-      font-size: 0.74rem;
+      font-size: 0.68rem;
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: var(--surface-alt);
+      color: var(--ink-2);
+    }
+
+    .empty-state {
+      background: var(--surface);
+      border: 1px dashed var(--rule-strong);
+      border-radius: var(--radius);
+      padding: 40px 20px;
+      text-align: center;
+      color: var(--ink-2);
+    }
+
+    /* Buttons */
+    .btn-add {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.88rem;
       font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
-      transition: background 0.15s, border-color 0.15s;
     }
-    .btn-mini:hover { border-color: var(--ink); background: var(--surface-alt); }
-    .btn-mini.accent { background: var(--ink); color: var(--paper); border-color: var(--ink); }
-    .btn-mini.accent:hover { opacity: 0.9; }
+    .btn-add:hover { opacity: 0.92; }
 
-    h1 {
-      font-size: clamp(1.5rem, 4vw, 2.05rem);
-      font-weight: 700;
-      letter-spacing: -0.03em;
-      margin-bottom: 4px;
-    }
-
-    .sub {
+    .btn-subtle {
+      background: var(--surface);
+      border: 1px solid var(--rule-strong);
       color: var(--ink-2);
-      font-size: 0.92rem;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
     }
+    .btn-subtle:hover { color: var(--ink); border-color: var(--ink); }
 
-    /* Trip Config Grid */
+    /* Workspace Header */
+    .ws-head {
+      padding-bottom: 18px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--rule);
+    }
+    .ws-head h1 { font-size: clamp(1.45rem, 3.5vw, 1.95rem); letter-spacing: -0.03em; margin-bottom: 4px; }
+    .ws-sub { color: var(--ink-2); font-size: 0.9rem; }
+
     .trip-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 8px;
-      margin-top: 16px;
+      margin-top: 14px;
     }
-
     .trip-field {
       background: var(--surface);
       border: 1px solid var(--rule);
       border-radius: 8px;
       padding: 8px 10px;
     }
-
     .trip-field label {
       display: block;
       font-family: 'JetBrains Mono', monospace;
-      font-size: 0.66rem;
+      font-size: 0.65rem;
       text-transform: uppercase;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.05em;
       color: var(--ink-3);
       margin-bottom: 3px;
     }
-
-    .trip-field input,
-    .trip-field select {
+    .trip-field input, .trip-field select {
       width: 100%;
       border: none;
       background: transparent;
@@ -224,74 +276,29 @@
       outline: none;
     }
 
-    /* Map Card */
-    .map-card {
-      background: var(--surface);
-      border: 1px solid var(--rule);
-      border-radius: var(--radius);
-      overflow: hidden;
-      margin-bottom: 18px;
-    }
-
-    .map-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 10px 14px;
-      background: var(--surface-alt);
-      border-bottom: 1px solid var(--rule);
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.76rem;
-      color: var(--ink-2);
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    #map {
-      height: 200px;
-      width: 100%;
-      z-index: 1;
-    }
-
-    /* Progress Strip */
     .progress-box {
       margin-top: 14px;
       background: var(--surface);
       border: 1px solid var(--rule);
       border-radius: var(--radius);
-      padding: 12px 16px;
+      padding: 12px 14px;
     }
-
     .progress-top {
       display: flex;
       justify-content: space-between;
-      align-items: baseline;
-      margin-bottom: 7px;
       font-family: 'JetBrains Mono', monospace;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
+      margin-bottom: 7px;
     }
-
-    .progress-top .pct {
-      font-size: 1.02rem;
-      font-weight: 600;
-    }
-
-    .track {
-      height: 6px;
-      background: var(--surface-alt);
-      border-radius: 999px;
-      overflow: hidden;
-    }
-
-    .fill {
-      height: 100%;
-      width: 0%;
-      background: var(--accent);
-      border-radius: 999px;
-    }
+    .track { height: 6px; background: var(--surface-alt); border-radius: 999px; overflow: hidden; }
+    .fill { height: 100%; width: 0%; background: var(--accent); border-radius: 999px; }
     .fill.complete { background: var(--done); }
 
-    /* Voice Review Bar (TTS) */
+    /* Panes */
+    .view-pane { display: none; }
+    .view-pane.active { display: block; }
+
+    /* Voice Bar */
     .voice-bar {
       background: var(--ink);
       color: var(--paper);
@@ -303,26 +310,7 @@
       gap: 10px;
     }
     .voice-bar.active { display: flex; }
-
-    .voice-status {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.74rem;
-      color: #a1a1aa;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-    }
-
-    .voice-current {
-      font-size: 1.05rem;
-      font-weight: 600;
-    }
-
-    .voice-controls {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
+    .voice-controls { display: flex; gap: 8px; flex-wrap: wrap; }
     .v-btn {
       border: 1px solid rgba(255,255,255,0.2);
       background: rgba(255,255,255,0.08);
@@ -337,71 +325,36 @@
     .v-btn.ok { background: var(--done); border-color: var(--done); }
     .v-btn.stop { background: transparent; color: #fca5a5; border-color: rgba(252,165,165,0.35); }
 
-    /* Page Switcher */
-    .page-nav {
-      display: flex;
-      gap: 6px;
-      margin-bottom: 18px;
-      border-bottom: 1px solid var(--rule);
-      padding-bottom: 12px;
-      flex-wrap: wrap;
-    }
-    .page-tab {
-      background: transparent;
-      border: 1px solid transparent;
-      color: var(--ink-2);
-      padding: 8px 14px;
-      border-radius: 6px;
-      font-family: inherit;
-      font-size: 0.88rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .page-tab:hover { background: var(--surface); color: var(--ink); }
-    .page-tab.active { background: var(--ink); color: var(--paper); }
-    .view-pane { display: none; }
-    .view-pane.active { display: block; }
-
-    /* Navigation Tabs */
-    .tabs {
-      display: flex;
-      gap: 6px;
-      margin-bottom: 14px;
-      flex-wrap: wrap;
-    }
-
+    /* Tabs & Add Bar */
+    .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
     .tab {
       background: transparent;
       border: 1px solid var(--rule-strong);
       color: var(--ink-2);
-      padding: 7px 13px;
+      padding: 6px 12px;
       border-radius: 6px;
       font-family: inherit;
-      font-size: 0.84rem;
+      font-size: 0.82rem;
       font-weight: 600;
       cursor: pointer;
     }
-    .tab:hover { background: var(--surface); color: var(--ink); }
     .tab.active { background: var(--ink); color: var(--paper); border-color: var(--ink); }
 
-    /* Add Bar */
     .add-bar {
       display: grid;
       grid-template-columns: 1fr auto auto;
       gap: 8px;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
       background: var(--surface);
       border: 1px solid var(--rule);
       padding: 10px;
       border-radius: var(--radius);
     }
-
-    .add-bar input,
-    .add-bar select {
+    .add-bar input, .add-bar select {
       border: 1px solid var(--rule);
       background: var(--paper);
       color: var(--ink);
-      padding: 10px 12px;
+      padding: 9px 12px;
       border-radius: 6px;
       font-family: inherit;
       font-size: 0.9rem;
@@ -410,47 +363,27 @@
     }
     .add-bar input:focus, .add-bar select:focus { border-color: var(--ink); background: var(--surface); }
 
-    .btn-add {
-      background: var(--accent);
-      color: #fff;
-      border: none;
-      padding: 10px 16px;
-      border-radius: 6px;
-      font-family: inherit;
-      font-size: 0.88rem;
-      font-weight: 600;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-
-    /* Sections */
+    /* Cards & Rows */
     .group {
       background: var(--surface);
       border: 1px solid var(--rule);
       border-radius: var(--radius);
-      margin-bottom: 16px;
+      margin-bottom: 14px;
       overflow: hidden;
     }
-
     .group-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
       padding: 12px 16px;
       background: var(--surface-alt);
       border-bottom: 1px solid var(--rule);
     }
-
-    .group-title {
-      font-size: 0.92rem;
-      font-weight: 700;
-      letter-spacing: -0.01em;
-    }
-
+    .group-title { font-size: 0.92rem; font-weight: 700; }
     .group-count {
       font-family: 'JetBrains Mono', monospace;
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       font-weight: 600;
       color: var(--ink-2);
       background: var(--surface);
@@ -462,190 +395,175 @@
     }
 
     ul { list-style: none; }
-
     .row {
       display: flex;
       align-items: center;
       gap: 12px;
       padding: 10px 16px;
       border-bottom: 1px solid var(--rule);
-      transition: background 0.12s;
     }
     .row:last-child { border-bottom: none; }
-    .row:hover { background: #faf9f6; }
     .row.speaking { background: var(--accent-soft); }
-
-    .box {
-      position: relative;
-      width: 20px;
-      height: 20px;
-      flex-shrink: 0;
-    }
+    .box { position: relative; width: 20px; height: 20px; flex-shrink: 0; }
     .box input { position: absolute; inset: 0; opacity: 0; cursor: pointer; z-index: 2; }
     .box-ui {
-      position: absolute;
-      inset: 0;
-      border: 1.5px solid var(--rule-strong);
-      border-radius: 5px;
-      background: var(--surface);
-      display: grid;
-      place-items: center;
-      transition: background 0.15s, border-color 0.15s;
+      position: absolute; inset: 0; border: 1.5px solid var(--rule-strong);
+      border-radius: 5px; background: var(--surface); display: grid; place-items: center;
     }
-    .box-ui svg { width: 12px; height: 12px; stroke: #fff; stroke-width: 2.8; fill: none; opacity: 0; transform: scale(0.6); transition: opacity 0.15s, transform 0.15s; }
+    .box-ui svg { width: 12px; height: 12px; stroke: #fff; stroke-width: 2.8; fill: none; opacity: 0; }
     .box input:checked + .box-ui { background: var(--done); border-color: var(--done); }
-    .box input:checked + .box-ui svg { opacity: 1; transform: scale(1); }
-
-    .row-label {
-      flex: 1;
-      font-size: 0.93rem;
-      word-break: break-word;
-    }
+    .box input:checked + .box-ui svg { opacity: 1; }
+    .row-label { flex: 1; font-size: 0.92rem; word-break: break-word; }
     .row.done .row-label { color: var(--ink-3); text-decoration: line-through; }
 
     .del {
-      background: transparent;
-      border: none;
-      color: var(--ink-3);
-      width: 28px;
-      height: 28px;
-      border-radius: 5px;
-      cursor: pointer;
-      display: grid;
-      place-items: center;
-      flex-shrink: 0;
+      background: transparent; border: none; color: var(--ink-3);
+      width: 28px; height: 28px; border-radius: 5px; cursor: pointer;
+      display: grid; place-items: center; flex-shrink: 0;
     }
     .del:hover { color: var(--danger); background: #fee2e2; }
 
-    /* Footer */
-    .footer {
+    /* Map */
+    .map-card { background: var(--surface); border: 1px solid var(--rule); border-radius: var(--radius); overflow: hidden; }
+    .map-head {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+      padding: 10px 14px; background: var(--surface-alt); border-bottom: 1px solid var(--rule);
+      font-family: 'JetBrains Mono', monospace; font-size: 0.76rem; color: var(--ink-2);
+    }
+    #map { height: 340px; width: 100%; z-index: 1; }
+
+    /* Modals & Floating Labels */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(246, 244, 239, 0.95);
+      z-index: 200;
+      place-items: center;
+      padding: 20px;
+    }
+    .modal-backdrop.open { display: grid; }
+    .modal-card {
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      border-radius: 12px;
+      padding: 28px 26px;
+      max-width: 420px;
+      width: 100%;
       display: flex;
-      justify-content: space-between;
+      flex-direction: column;
+      gap: 16px;
+      box-shadow: 0 10px 30px rgba(24, 24, 27, 0.08);
+    }
+
+    .fl-group { position: relative; width: 100%; }
+    .fl-group input {
+      width: 100%;
+      padding: 18px 14px 8px;
+      border: 1px solid var(--rule-strong);
+      background: var(--paper);
+      color: var(--ink);
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.94rem;
+      outline: none;
+    }
+    .fl-group input:focus { border-color: var(--ink); background: var(--surface); }
+    .fl-group input.invalid { border-color: var(--danger); background: #fef2f2; }
+    .fl-group label {
+      position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+      font-size: 0.9rem; color: var(--ink-3); pointer-events: none;
+      transition: top 0.15s, font-size 0.15s, color 0.15s;
+    }
+    .fl-group input:focus + label,
+    .fl-group input:not(:placeholder-shown) + label {
+      top: 8px; transform: none; font-size: 0.66rem; font-weight: 600;
+      letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-2);
+    }
+
+    .mod-check {
+      display: flex;
       align-items: center;
       gap: 10px;
-      flex-wrap: wrap;
-      margin-top: 14px;
-      padding-top: 14px;
-      border-top: 1px solid var(--rule);
-    }
-    .footer-group { display: flex; gap: 8px; flex-wrap: wrap; }
-
-    .btn-subtle {
-      background: var(--surface);
-      border: 1px solid var(--rule-strong);
-      color: var(--ink-2);
-      padding: 8px 12px;
-      border-radius: 6px;
-      font-family: inherit;
-      font-size: 0.82rem;
-      font-weight: 600;
+      padding: 8px 10px;
+      border: 1px solid var(--rule);
+      border-radius: 8px;
       cursor: pointer;
+      font-size: 0.88rem;
+      font-weight: 500;
     }
-    .btn-subtle:hover { color: var(--ink); border-color: var(--ink); }
+    .mod-check input { width: 16px; height: 16px; accent-color: var(--ink); }
 
     .toast {
-      position: fixed;
-      bottom: 20px;
-      left: 50%;
-      transform: translateX(-50%) translateY(20px);
-      background: var(--ink);
-      color: var(--paper);
-      padding: 10px 16px;
-      border-radius: 6px;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.8rem;
-      opacity: 0;
-      pointer-events: none;
-      z-index: 100;
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(20px);
+      background: var(--ink); color: var(--paper); padding: 10px 16px; border-radius: 6px;
+      font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; opacity: 0; pointer-events: none; z-index: 300;
     }
 
     @media (max-width: 640px) {
       .trip-grid { grid-template-columns: repeat(2, 1fr); }
-    }
-    @media (max-width: 540px) {
-      body { padding: 16px 12px 56px; }
       .add-bar { grid-template-columns: 1fr 1fr; }
       .add-bar input { grid-column: 1 / -1; }
-      .row { padding: 10px 12px; }
-      .group-head { padding: 11px 12px; }
     }
 
-    /* Clean Print Layout */
     @media print {
       @page { margin: 14mm; size: A4; }
-      body {
-        background: #fff !important;
-        color: #000 !important;
-        padding: 0 !important;
-      }
-      .wrap { max-width: 100%; }
-      .top-actions, .tabs, .add-bar, .footer, .del, .voice-bar, .toast, .map-card {
-        display: none !important;
-      }
-      .masthead {
-        border-top: 2px solid #000;
-        border-bottom: 1px solid #000;
-        padding: 8px 0 12px;
-        margin-bottom: 14px;
-      }
-      .trip-grid {
-        grid-template-columns: repeat(4, 1fr);
-        margin-top: 10px;
-      }
-      .trip-field {
-        border: 1px solid #bbb;
-        padding: 6px 8px;
-      }
-      .progress-box { display: none; }
-      .group {
-        border: 1px solid #999;
-        break-inside: avoid;
-        page-break-inside: avoid;
-        margin-bottom: 12px;
-      }
-      .group-head {
-        background: #f0f0f0 !important;
-        -webkit-print-color-adjust: exact;
-        print-color-adjust: exact;
-      }
-      .row { padding: 6px 12px; border-bottom: 1px solid #ddd; }
-      .box-ui { border: 1.5px solid #000 !important; }
-      .box input:checked + .box-ui {
-        background: #000 !important;
-        -webkit-print-color-adjust: exact;
-        print-color-adjust: exact;
-      }
+      .navbar, .voice-bar, .add-bar, .tabs, .del, #add-cat-btn, .toast, .modal-backdrop, .map-card { display: none !important; }
+      body { background: #fff !important; }
+      .wrap { max-width: 100%; padding: 0; }
+      .group { break-inside: avoid; border: 1px solid #999; }
     }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <header class="masthead">
-      <div class="meta-top">
-        <span id="route-badge">ORIGEM → DESTINO</span>
-        <div class="top-actions">
-          <button type="button" class="btn-mini accent" id="start-voice">▶ Review Voz</button>
-          <button type="button" class="btn-mini" id="notify-btn">🔔 Notificar</button>
-          <button type="button" class="btn-mini" id="print-btn">Imprimir</button>
-          <button type="button" class="btn-mini" id="logout-btn">Sair</button>
-          <span class="storage-tag" id="storage-tag">
-            <span class="storage-dot"></span>
-            <span id="storage-label">local</span>
-          </span>
-        </div>
+  <header class="navbar">
+    <div class="nav-inner">
+      <div class="nav-left">
+        <button type="button" class="nav-back" id="nav-back">← Listas</button>
+        <span class="brand" id="nav-brand">TravelDo</span>
       </div>
 
-      <h1 id="trip-title" contenteditable="true" spellcheck="false">Minha Viagem</h1>
-      <p class="sub" id="trip-purpose" contenteditable="true" spellcheck="false">Clique para editar a finalidade...</p>
+      <nav class="nav-center" id="nav-pages" aria-label="Módulos">
+        <button type="button" class="nav-tab active" data-page="checklist" id="tab-checklist">Checklist</button>
+        <button type="button" class="nav-tab" data-page="budget" id="tab-budget">Orçamento</button>
+        <button type="button" class="nav-tab" data-page="map" id="tab-map">Mapa</button>
+      </nav>
 
-      <div class="trip-grid">
+      <div class="nav-right">
+        <button type="button" class="nav-btn primary" id="nav-voice" style="display:none;">▶ Voz</button>
+        <button type="button" class="nav-btn" id="nav-notify" style="display:none;">Notificar</button>
+        <button type="button" class="nav-btn" id="nav-print" style="display:none;">Imprimir</button>
+        <button type="button" class="nav-btn" id="logout-btn">Sair</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- HOME DASHBOARD -->
+  <main class="wrap" id="screen-home">
+    <div class="dash-head">
+      <div>
+        <h1>Minhas Listas</h1>
+        <p>Crie listas modulares e ative apenas os recursos que precisar.</p>
+      </div>
+      <button type="button" class="btn-add" id="open-create-modal">+ Nova Lista</button>
+    </div>
+    <div id="dash-grid" class="dash-grid"></div>
+  </main>
+
+  <!-- WORKSPACE SCREEN -->
+  <main class="wrap" id="screen-workspace" style="display:none;">
+    <section class="ws-head">
+      <h1 id="trip-title" contenteditable="true" spellcheck="false">Minha Lista</h1>
+      <p class="ws-sub" id="trip-purpose" contenteditable="true" spellcheck="false">Clique para editar a descrição...</p>
+
+      <div class="trip-grid" id="trip-meta-grid">
         <div class="trip-field">
           <label for="f-origin">Origem</label>
-          <input id="f-origin" type="text" placeholder="Cidade de origem" value="" />
+          <input id="f-origin" type="text" placeholder="Cidade de origem" />
         </div>
         <div class="trip-field">
           <label for="f-dest">Destino</label>
-          <input id="f-dest" type="text" placeholder="Cidade de destino" value="" />
+          <input id="f-dest" type="text" placeholder="Cidade de destino" />
         </div>
         <div class="trip-field">
           <label for="f-transport">Transporte</label>
@@ -658,63 +576,59 @@
         </div>
         <div class="trip-field">
           <label for="f-duration">Duração</label>
-          <input id="f-duration" type="text" placeholder="Ex: 6h" value="" />
+          <input id="f-duration" type="text" placeholder="Ex: 6h" />
         </div>
       </div>
 
-      <div class="progress-box">
+      <div class="progress-box" id="ws-progress">
         <div class="progress-top">
           <span id="progress-text">0 / 0 itens</span>
-          <span class="pct" id="progress-pct">0%</span>
+          <strong id="progress-pct">0%</strong>
         </div>
         <div class="track"><div class="fill" id="progress-fill"></div></div>
       </div>
-    </header>
+    </section>
 
     <section class="voice-bar" id="voice-bar" aria-live="polite">
       <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-        <div class="voice-status" id="voice-status">Review por Voz — TTS</div>
+        <span id="voice-status" style="font-family:'JetBrains Mono',monospace; font-size:0.74rem; color:#a1a1aa;">Review por Voz</span>
         <select id="voice-select" aria-label="Escolher voz" style="background:#27272a; color:#f6f4ef; border:1px solid rgba(255,255,255,0.2); border-radius:5px; padding:4px 8px; font-size:0.78rem; max-width:240px;"></select>
       </div>
-      <div class="voice-current" id="voice-current">Pronto</div>
+      <div id="voice-current" style="font-size:1.05rem; font-weight:600;">Pronto</div>
       <div class="voice-controls">
-        <button type="button" class="v-btn ok" id="v-confirm">✓ Está na mala</button>
+        <button type="button" class="v-btn ok" id="v-confirm">✓ Confirmar</button>
         <button type="button" class="v-btn" id="v-skip">→ Pular</button>
         <button type="button" class="v-btn" id="v-repeat">↺ Repetir</button>
         <button type="button" class="v-btn stop" id="v-stop">■ Parar</button>
       </div>
     </section>
 
-    <nav class="page-nav" id="page-nav" aria-label="Páginas">
-      <button type="button" class="page-tab active" data-page="checklist">Checklist</button>
-      <button type="button" class="page-tab" data-page="budget">Orçamento</button>
-      <button type="button" class="page-tab" data-page="map">Mapa & Rota</button>
-    </nav>
-
-    <div class="view-pane" id="pane-map">
-      <section class="map-card">
-        <div class="map-head">
-          <span id="map-label">Rota: Origem → Destino</span>
-          <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
-            <input id="f-waypoints" type="text" placeholder="Paradas (ex: João Pessoa; Natal; Mossoró)" style="border:1px solid var(--rule-strong); background:var(--surface); padding:4px 8px; border-radius:5px; font-size:0.76rem; min-width:210px;" />
-            <button type="button" class="btn-mini" id="update-map">Traçar Rota</button>
-          </div>
-        </div>
-        <div id="map" style="height:340px;"></div>
-      </section>
+    <!-- CHECKLIST PANE -->
+    <div class="view-pane active" id="pane-checklist">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:14px;">
+        <nav class="tabs" id="tabs"></nav>
+        <button type="button" class="btn-subtle" id="add-cat-btn">+ Nova Categoria</button>
+      </div>
+      <form class="add-bar" id="add-form">
+        <input type="text" id="new-item" placeholder="Adicionar item..." required />
+        <select id="new-cat" aria-label="Categoria"></select>
+        <button type="submit" class="btn-add">+ Adicionar</button>
+      </form>
+      <div id="lists"></div>
     </div>
 
+    <!-- BUDGET PANE -->
     <div class="view-pane" id="pane-budget">
-      <section class="group" id="budget-panel">
+      <section class="group">
         <div class="group-head">
-          <h2 class="group-title">Orçamento — TravelDo</h2>
+          <h2 class="group-title">Orçamento</h2>
           <span class="group-count" id="budget-pct">0%</span>
         </div>
         <div style="padding:14px 16px; display:flex; flex-direction:column; gap:12px;">
           <div class="trip-grid" style="margin-top:0;">
             <div class="trip-field">
-              <label for="b-total">Orçamento Total (R$)</label>
-              <input id="b-total" type="number" min="0" step="10" placeholder="0" value="0" />
+              <label for="b-total">Total (R$)</label>
+              <input id="b-total" type="number" min="0" step="10" placeholder="0" />
             </div>
             <div class="trip-field">
               <label>Comprometido</label>
@@ -732,7 +646,7 @@
           <div class="track"><div class="fill" id="budget-fill"></div></div>
           <form id="budget-form" class="add-bar" style="margin-bottom:0; padding:8px; background:var(--paper);">
             <input id="b-desc" type="text" placeholder="Ex: Hotel 3 diárias" required />
-            <select id="b-cat" aria-label="Categoria de gasto">
+            <select id="b-cat">
               <option value="Hospedagem">Hospedagem</option>
               <option value="Transporte">Transporte</option>
               <option value="Alimentação">Alimentação</option>
@@ -747,41 +661,56 @@
       </section>
     </div>
 
-    <div class="view-pane active" id="pane-checklist">
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:14px;">
-        <nav class="tabs" id="tabs" aria-label="Filtros" style="margin-bottom:0;"></nav>
-        <button type="button" class="btn-mini" id="add-cat-btn">+ Nova Categoria</button>
-      </div>
-
-      <form class="add-bar" id="add-form">
-        <input type="text" id="new-item" placeholder="Adicionar item... (clique em qualquer texto para editar)" required />
-        <select id="new-cat" aria-label="Categoria"></select>
-        <button type="submit" class="btn-add">+ Adicionar</button>
-      </form>
-
-      <main id="lists"></main>
+    <!-- MAP PANE -->
+    <div class="view-pane" id="pane-map">
+      <section class="map-card">
+        <div class="map-head">
+          <span id="map-label">Rota: Origem → Destino</span>
+          <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+            <input id="f-waypoints" type="text" placeholder="Paradas (ex: João Pessoa; Natal)" style="border:1px solid var(--rule-strong); background:var(--surface); padding:5px 8px; border-radius:6px; font-size:0.78rem; min-width:200px;" />
+            <button type="button" class="btn-subtle" id="update-map">Traçar Rota</button>
+          </div>
+        </div>
+        <div id="map"></div>
+      </section>
     </div>
+  </main>
 
-    <footer class="footer">
-      <div class="footer-group">
-        <button type="button" class="btn-subtle" id="export-json">Exportar JSON</button>
+  <!-- CREATE LIST MODAL -->
+  <div class="modal-backdrop" id="create-modal">
+    <form class="modal-card" id="create-form">
+      <h2 style="font-size:1.25rem; letter-spacing:-0.02em;">Nova Lista Modular</h2>
+      <div class="fl-group">
+        <input id="c-title" type="text" placeholder=" " required />
+        <label for="c-title">Nome da lista</label>
       </div>
-      <div class="footer-group">
-        <button type="button" class="btn-subtle" id="uncheck-all">Desmarcar tudo</button>
-        <button type="button" class="btn-subtle" id="reset-default">Restaurar padrão</button>
+      <div class="fl-group">
+        <input id="c-purpose" type="text" placeholder=" " />
+        <label for="c-purpose">Finalidade / descrição (opcional)</label>
       </div>
-    </footer>
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <div style="font-family:'JetBrains Mono',monospace; font-size:0.72rem; color:var(--ink-3); text-transform:uppercase;">Módulos ativos</div>
+        <label class="mod-check"><input type="checkbox" id="mod-checklist" checked /> Checklist & Categorias</label>
+        <label class="mod-check"><input type="checkbox" id="mod-voice" checked /> Review por Voz (TTS)</label>
+        <label class="mod-check"><input type="checkbox" id="mod-budget" checked /> Orçamento</label>
+        <label class="mod-check"><input type="checkbox" id="mod-map" checked /> Mapa & Rota (OpenStreetMap)</label>
+        <label class="mod-check"><input type="checkbox" id="mod-notify" checked /> Notificações</label>
+      </div>
+      <div style="display:flex; gap:8px; justify-content:flex-end;">
+        <button type="button" class="btn-subtle" id="cancel-create">Cancelar</button>
+        <button type="submit" class="btn-add">Criar Lista</button>
+      </div>
+    </form>
   </div>
 
-  <div class="toast" id="toast"></div>
-
-  <div id="auth-overlay" style="display:grid; position:fixed; inset:0; background:var(--paper); z-index:200; place-items:center; padding:24px;">
-    <form id="auth-form" novalidate style="background:var(--surface); border:1px solid var(--rule); border-radius:12px; padding:32px 28px; max-width:400px; width:100%; display:flex; flex-direction:column; gap:18px; box-shadow:0 8px 28px rgba(24,24,27,0.06);">
+  <!-- AUTH OVERLAY -->
+  <div class="modal-backdrop open" id="auth-overlay">
+    <form class="modal-card" id="auth-form" novalidate>
       <div>
         <div style="font-family:'JetBrains Mono',monospace; font-size:0.72rem; color:var(--ink-3); text-transform:uppercase; letter-spacing:0.06em; margin-bottom:4px;">TravelDo</div>
-        <h2 id="auth-heading" style="font-size:1.4rem; letter-spacing:-0.02em;">Entrar</h2>
+        <h2 id="auth-heading" style="font-size:1.35rem; letter-spacing:-0.02em;">Entrar</h2>
       </div>
-      <div style="display:flex; flex-direction:column; gap:14px;">
+      <div style="display:flex; flex-direction:column; gap:12px;">
         <div class="fl-group" id="wrap-name" style="display:none;">
           <input id="auth-name" type="text" placeholder=" " autocomplete="name" />
           <label for="auth-name">Nome completo</label>
@@ -800,232 +729,219 @@
         </div>
       </div>
       <div id="auth-err" role="alert" style="min-height:20px; color:var(--danger); font-size:0.82rem; font-weight:500;"></div>
-      <div style="display:flex; flex-direction:column; gap:10px;">
-        <button type="submit" class="btn-add" id="auth-submit" style="width:100%; padding:12px;">Entrar</button>
-        <button type="button" id="auth-toggle" class="btn-subtle" style="width:100%; padding:10px;">Não tem conta? Cadastrar</button>
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <button type="submit" class="btn-add" id="auth-submit" style="width:100%; padding:11px;">Entrar</button>
+        <button type="button" id="auth-toggle" class="btn-subtle" style="width:100%; padding:9px;">Não tem conta? Cadastrar</button>
       </div>
     </form>
   </div>
 
+  <div class="toast" id="toast"></div>
+
   <script>
-    const STORAGE_KEY = "fortaleza_ifpe_manifest_v3";
+    const DB_KEY = "traveldo_db_v4";
+    const USERS_KEY = "pm_users_v1";
+    const SESSION_KEY = "pm_session_user";
     const API_URL = "/api/items";
 
-    const DEFAULT_STATE = {
-      meta: {
-        title: "Minha Viagem",
-        purpose: "Clique para editar a finalidade...",
-        origin: "",
-        dest: "",
-        waypoints: "",
-        transport: "Ônibus",
-        duration: "",
-        originCoords: [-14.235, -51.925],
-        destCoords: [-14.235, -51.925],
-        waypointCoords: []
-      },
-      categories: {
-        mao: "Bolsa de Mão",
-        apres: "Trabalho / Evento",
-        mala: "Mala Principal"
-      },
-      items: [],
-      budget: {
-        total: 0,
-        expenses: []
-      }
-    };
-
-    let state = structuredClone(DEFAULT_STATE);
+    let db = { lists: [] };
+    let activeListId = null;
     let currentFilter = "all";
-    let lastPct = 0;
     let useServerJson = false;
-    let map, routeLayer;
+    let map = null, routeLayer = null;
+    let availableVoices = [], voiceQueue = [], voiceIdx = -1, lastSpokenCat = null;
 
-    // Voice review state
-    let voiceQueue = [];
-    let voiceIdx = -1;
-    let lastSpokenCat = null;
-
-    function normalizeState(raw) {
-      if (!raw) return structuredClone(DEFAULT_STATE);
-      if (Array.isArray(raw)) {
-        const s = structuredClone(DEFAULT_STATE);
-        s.items = raw;
-        return s;
-      }
-      return {
-        meta: { ...DEFAULT_STATE.meta, ...(raw.meta || {}) },
-        categories: { ...DEFAULT_STATE.categories, ...(raw.categories || {}) },
-        items: Array.isArray(raw.items) ? raw.items : structuredClone(DEFAULT_STATE.items),
-        budget: { total: raw.budget?.total || 0, expenses: Array.isArray(raw.budget?.expenses) ? raw.budget.expenses : [] }
-      };
+    function activeList() {
+      return db.lists.find(l => l.id === activeListId) || null;
     }
 
-    async function loadState() {
+    async function loadDB() {
       try {
         const res = await fetch(API_URL, { cache: "no-store" });
         if (res.ok) {
           useServerJson = true;
           const data = await res.json();
-          document.getElementById("storage-label").textContent = "data.json";
-          const normalized = normalizeState(data);
-          if (!data || Array.isArray(data)) await persistState(normalized);
-          return normalized;
+          if (data && Array.isArray(data.lists)) return data;
         }
       } catch {}
-      document.getElementById("storage-label").textContent = "localStorage";
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        return normalizeState(raw ? JSON.parse(raw) : null);
-      } catch {
-        return structuredClone(DEFAULT_STATE);
-      }
+        const raw = localStorage.getItem(DB_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.lists)) return parsed;
+        }
+      } catch {}
+      return { lists: [] };
     }
 
-    async function persistState(target = state) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(target));
+    async function saveDB() {
+      localStorage.setItem(DB_KEY, JSON.stringify(db));
       if (useServerJson) {
         try {
           await fetch(API_URL, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(target)
+            body: JSON.stringify(db)
           });
         } catch {}
       }
-      gsap.fromTo("#storage-tag", { scale: 1.05 }, { scale: 1, duration: 0.2, ease: "power2.out" });
     }
 
     function showToast(msg) {
       const el = document.getElementById("toast");
       el.textContent = msg;
       gsap.killTweensOf(el);
-      gsap.fromTo(el, { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.25, ease: "power2.out" });
-      gsap.to(el, { opacity: 0, y: 16, duration: 0.22, delay: 2.2, ease: "power2.in" });
+      gsap.fromTo(el, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.22 });
+      gsap.to(el, { opacity: 0, y: 14, duration: 0.2, delay: 2.1 });
+    }
+
+    // --- DASHBOARD ---
+    function showHome() {
+      stopVoice(false);
+      activeListId = null;
+      document.getElementById("screen-home").style.display = "block";
+      document.getElementById("screen-workspace").style.display = "none";
+      document.getElementById("nav-back").style.display = "none";
+      document.getElementById("nav-pages").classList.remove("visible");
+      ["nav-voice", "nav-notify", "nav-print"].forEach(id => document.getElementById(id).style.display = "none");
+      renderDashboard();
+    }
+
+    function renderDashboard() {
+      const grid = document.getElementById("dash-grid");
+      grid.innerHTML = "";
+      if (!db.lists.length) {
+        grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">Nenhuma lista criada ainda. Clique em <strong>+ Nova Lista</strong> para começar do zero.</div>`;
+        return;
+      }
+      for (const l of db.lists) {
+        const total = l.items.length;
+        const done = l.items.filter(i => i.done).length;
+        const pct = total ? Math.round((done / total) * 100) : 0;
+        const card = document.createElement("div");
+        card.className = "list-card";
+        const pills = [];
+        if (l.modules.checklist) pills.push("Checklist");
+        if (l.modules.voice) pills.push("Voz");
+        if (l.modules.budget) pills.push("Orçamento");
+        if (l.modules.map) pills.push("Mapa");
+        if (l.modules.notify) pills.push("Notificar");
+
+        card.innerHTML = `
+          <div class="list-card-top">
+            <div>
+              <h3>${l.meta.title}</h3>
+              <div class="list-card-sub">${l.meta.purpose || "Sem descrição"}</div>
+            </div>
+            <button type="button" class="del" title="Excluir lista">✕</button>
+          </div>
+          <div class="mod-pills">${pills.map(p => `<span class="mod-pill">${p}</span>`).join("")}</div>
+          <div style="font-family:'JetBrains Mono',monospace; font-size:0.75rem; color:var(--ink-2);">${done}/${total} itens (${pct}%)</div>
+        `;
+        card.querySelector(".del").addEventListener("click", (e) => {
+          e.stopPropagation();
+          db.lists = db.lists.filter(x => x.id !== l.id);
+          saveDB();
+          renderDashboard();
+        });
+        card.addEventListener("click", () => openList(l.id));
+        grid.appendChild(card);
+      }
+    }
+
+    // --- WORKSPACE ---
+    function openList(id) {
+      activeListId = id;
+      currentFilter = "all";
+      const l = activeList();
+      if (!l) return showHome();
+
+      document.getElementById("screen-home").style.display = "none";
+      document.getElementById("screen-workspace").style.display = "block";
+      document.getElementById("nav-back").style.display = "inline-block";
+      document.getElementById("nav-pages").classList.add("visible");
+      document.getElementById("nav-print").style.display = "inline-block";
+
+      // Toggle modules in navbar
+      document.getElementById("tab-checklist").style.display = l.modules.checklist ? "inline-block" : "none";
+      document.getElementById("tab-budget").style.display = l.modules.budget ? "inline-block" : "none";
+      document.getElementById("tab-map").style.display = l.modules.map ? "inline-block" : "none";
+      document.getElementById("nav-voice").style.display = l.modules.voice ? "inline-block" : "none";
+      document.getElementById("nav-notify").style.display = l.modules.notify ? "inline-block" : "none";
+      document.getElementById("trip-meta-grid").style.display = l.modules.map ? "grid" : "none";
+      document.getElementById("ws-progress").style.display = l.modules.checklist ? "block" : "none";
+
+      // Default active pane
+      const firstPage = l.modules.checklist ? "checklist" : (l.modules.budget ? "budget" : "map");
+      switchPage(firstPage);
+
+      syncMetaUI();
+      renderChecklist();
+      renderBudget();
+    }
+
+    function switchPage(page) {
+      document.querySelectorAll(".nav-tab").forEach(t => t.classList.toggle("active", t.dataset.page === page));
+      document.querySelectorAll(".view-pane").forEach(p => p.classList.toggle("active", p.id === `pane-${page}`));
+      if (page === "map") {
+        if (!map) initMap();
+        setTimeout(() => { map.invalidateSize(); drawRoute(); }, 60);
+      }
     }
 
     function syncMetaUI() {
-      document.getElementById("trip-title").textContent = state.meta.title;
-      document.getElementById("trip-purpose").textContent = state.meta.purpose;
-      document.getElementById("f-origin").value = state.meta.origin;
-      document.getElementById("f-dest").value = state.meta.dest;
-      document.getElementById("f-waypoints").value = state.meta.waypoints || "";
-      document.getElementById("f-transport").value = state.meta.transport;
-      document.getElementById("f-duration").value = state.meta.duration;
-      document.getElementById("route-badge").textContent =
-        `${state.meta.origin} → ${state.meta.dest} • ${state.meta.transport} (${state.meta.duration})`;
-      document.getElementById("map-label").textContent =
-        `Rota: ${state.meta.origin} → ${state.meta.dest}`;
+      const l = activeList();
+      if (!l) return;
+      document.getElementById("trip-title").textContent = l.meta.title;
+      document.getElementById("trip-purpose").textContent = l.meta.purpose || "Clique para editar...";
+      document.getElementById("f-origin").value = l.meta.origin || "";
+      document.getElementById("f-dest").value = l.meta.dest || "";
+      document.getElementById("f-waypoints").value = l.meta.waypoints || "";
+      document.getElementById("f-transport").value = l.meta.transport || "Ônibus";
+      document.getElementById("f-duration").value = l.meta.duration || "";
+      document.getElementById("map-label").textContent = `Rota: ${l.meta.origin || "Origem"} → ${l.meta.dest || "Destino"}`;
     }
 
-    function initMap() {
-      map = L.map("map", { scrollWheelZoom: false });
-      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-        attribution: "&copy; OpenStreetMap"
-      }).addTo(map);
-      routeLayer = L.layerGroup().addTo(map);
-      drawRoute();
-    }
+    // --- CHECKLIST & DYNAMIC CATEGORIES (REAL PERSISTENCE) ---
+    function renderChecklist() {
+      const l = activeList();
+      if (!l) return;
 
-    async function drawRoute() {
-      if (!map || !routeLayer) return;
-      routeLayer.clearLayers();
-      const o = state.meta.originCoords;
-      const d = state.meta.destCoords;
-      if (!o || !d) return;
-
-      const pts = [o, ...(state.meta.waypointCoords || []), d];
-      L.marker(o).bindPopup(`Origem: ${state.meta.origin || "Origem"}`).addTo(routeLayer);
-      (state.meta.waypointCoords || []).forEach((wp, i) => {
-        L.circleMarker(wp, { radius: 6, color: "#18181b", fillColor: "#d94e28", fillOpacity: 1 })
-          .bindPopup(`Parada ${i + 1}`).addTo(routeLayer);
-      });
-      L.marker(d).bindPopup(`Destino: ${state.meta.dest || "Destino"}`).addTo(routeLayer);
-
-      // Try real road routing via OSRM; fallback to straight polyline
-      let drawn = false;
-      if (o[0] !== d[0] || o[1] !== d[1]) {
-        try {
-          const coordStr = pts.map(p => `${p[1]},${p[0]}`).join(";");
-          const res = await fetch(`https://router.project-osrm.org/route/v1/driving/${coordStr}?overview=full&geometries=geojson`);
-          const data = await res.json();
-          if (data.routes && data.routes[0]) {
-            const route = data.routes[0];
-            const latlngs = route.geometry.coordinates.map(c => [c[1], c[0]]);
-            const line = L.polyline(latlngs, { color: "#d94e28", weight: 4 }).addTo(routeLayer);
-            map.fitBounds(line.getBounds(), { padding: [28, 28] });
-            const km = Math.round(route.distance / 1000);
-            const hrs = (route.duration / 3600).toFixed(1);
-            document.getElementById("map-label").textContent =
-              `Rota: ${state.meta.origin} → ${state.meta.dest} (${km} km • ~${hrs}h)`;
-            drawn = true;
-          }
-        } catch {}
-      }
-      if (!drawn) {
-        L.polyline(pts, { color: "#d94e28", weight: 3, dashArray: "6, 6" }).addTo(routeLayer);
-        map.fitBounds(pts, { padding: [30, 30] });
-      }
-    }
-
-    async function geocodePlace(query) {
-      const url = `https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(query)}`;
-      const res = await fetch(url);
-      const data = await res.json();
-      if (data && data[0]) return [parseFloat(data[0].lat), parseFloat(data[0].lon)];
-      return null;
-    }
-
-    function updateProgress() {
-      const total = state.items.length;
-      const done = state.items.filter(i => i.done).length;
+      const total = l.items.length;
+      const done = l.items.filter(i => i.done).length;
       const pct = total ? Math.round((done / total) * 100) : 0;
-
       document.getElementById("progress-text").textContent = `${done} / ${total} itens`;
-      const pctEl = document.getElementById("progress-pct");
-      const counter = { v: lastPct };
-      gsap.to(counter, {
-        v: pct,
-        duration: 0.35,
-        ease: "power2.out",
-        onUpdate: () => { pctEl.textContent = `${Math.round(counter.v)}%`; }
-      });
-
+      document.getElementById("progress-pct").textContent = `${pct}%`;
       const fill = document.getElementById("progress-fill");
       fill.classList.toggle("complete", pct === 100 && total > 0);
-      gsap.to(fill, { width: `${pct}%`, duration: 0.38, ease: "power3.out" });
-      lastPct = pct;
-    }
+      gsap.to(fill, { width: `${pct}%`, duration: 0.3 });
 
-    function syncCategoryControls() {
       const tabsEl = document.getElementById("tabs");
       const selEl = document.getElementById("new-cat");
       const prevSel = selEl.value;
       tabsEl.innerHTML = `<button class="tab ${currentFilter === "all" ? "active" : ""}" data-filter="all">Tudo</button>`;
       selEl.innerHTML = "";
-      for (const [k, label] of Object.entries(state.categories)) {
+      const catEntries = Object.entries(l.categories);
+      for (const [k, label] of catEntries) {
         tabsEl.innerHTML += `<button class="tab ${currentFilter === k ? "active" : ""}" data-filter="${k}">${label}</button>`;
         const opt = document.createElement("option");
         opt.value = k;
         opt.textContent = label;
         selEl.appendChild(opt);
       }
-      if (prevSel && state.categories[prevSel]) selEl.value = prevSel;
-    }
+      if (prevSel && l.categories[prevSel]) selEl.value = prevSel;
 
-    function render(animate = false) {
-      syncCategoryControls();
       const container = document.getElementById("lists");
       container.innerHTML = "";
-      updateProgress();
+      if (!catEntries.length) {
+        container.innerHTML = `<div class="empty-state">Sem categorias. Clique em <strong>+ Nova Categoria</strong> para criar.</div>`;
+        return;
+      }
 
-      const cats = currentFilter === "all" ? Object.keys(state.categories) : [currentFilter].filter(k => state.categories[k]);
-
+      const cats = currentFilter === "all" ? Object.keys(l.categories) : [currentFilter].filter(k => l.categories[k]);
       for (const catKey of cats) {
-        const catItems = state.items.filter(i => i.cat === catKey);
+        const catItems = l.items.filter(i => i.cat === catKey);
         const catDone = catItems.filter(i => i.done).length;
-
         const sec = document.createElement("section");
         sec.className = "group";
 
@@ -1036,32 +952,29 @@
         h2.className = "group-title";
         h2.contentEditable = "true";
         h2.spellcheck = false;
-        h2.textContent = state.categories[catKey];
+        h2.textContent = l.categories[catKey];
         h2.addEventListener("blur", () => {
           const v = h2.textContent.trim();
-          if (v) { state.categories[catKey] = v; persistState(); syncCategoryControls(); }
+          if (v) { l.categories[catKey] = v; saveDB(); renderChecklist(); }
         });
 
         const rightBox = document.createElement("div");
         rightBox.style.cssText = "display:flex; align-items:center; gap:6px; flex-shrink:0;";
-
         const count = document.createElement("span");
         count.className = "group-count";
         count.textContent = `${catDone}/${catItems.length}`;
-
         const delCat = document.createElement("button");
         delCat.type = "button";
         delCat.className = "del";
         delCat.title = "Remover categoria";
         delCat.textContent = "✕";
         delCat.addEventListener("click", () => {
-          delete state.categories[catKey];
-          state.items = state.items.filter(i => i.cat !== catKey);
+          delete l.categories[catKey];
+          l.items = l.items.filter(i => i.cat !== catKey);
           if (currentFilter === catKey) currentFilter = "all";
-          persistState();
-          render(true);
+          saveDB();
+          renderChecklist();
         });
-
         rightBox.append(count, delCat);
         head.append(h2, rightBox);
         sec.appendChild(head);
@@ -1073,81 +986,125 @@
           li.dataset.id = item.id;
           li.innerHTML = `
             <span class="box">
-              <input type="checkbox" id="${item.id}" ${item.done ? "checked" : ""} />
-              <span class="box-ui">
-                <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
-              </span>
+              <input type="checkbox" ${item.done ? "checked" : ""} />
+              <span class="box-ui"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg></span>
             </span>
             <span class="row-label" contenteditable="true" spellcheck="false"></span>
-            <button type="button" class="del" title="Remover" aria-label="Remover">✕</button>
+            <button type="button" class="del" title="Remover">✕</button>
           `;
-
           const lbl = li.querySelector(".row-label");
           lbl.textContent = item.text;
           lbl.addEventListener("blur", () => {
             const v = lbl.textContent.trim();
-            if (v && v !== item.text) {
-              item.text = v;
-              persistState();
-            }
+            if (v && v !== item.text) { item.text = v; saveDB(); }
           });
-          lbl.addEventListener("keydown", (e) => {
-            if (e.key === "Enter") { e.preventDefault(); lbl.blur(); }
+          li.querySelector("input").addEventListener("change", (e) => {
+            item.done = e.target.checked;
+            saveDB();
+            renderChecklist();
           });
-
-          const cb = li.querySelector("input");
-          cb.addEventListener("change", () => {
-            item.done = cb.checked;
-            li.classList.toggle("done", item.done);
-            persistState();
-            updateProgress();
-            const cDone = state.items.filter(i => i.cat === catKey && i.done).length;
-            const cTot = state.items.filter(i => i.cat === catKey).length;
-            count.textContent = `${cDone}/${cTot}`;
-          });
-
           li.querySelector(".del").addEventListener("click", () => {
-            gsap.to(li, {
-              opacity: 0, x: 16, height: 0, paddingTop: 0, paddingBottom: 0, duration: 0.2,
-              onComplete: () => {
-                state.items = state.items.filter(x => x.id !== item.id);
-                persistState();
-                render(false);
-              }
-            });
+            l.items = l.items.filter(x => x.id !== item.id);
+            saveDB();
+            renderChecklist();
           });
-
           ul.appendChild(li);
         }
-
         sec.appendChild(ul);
         container.appendChild(sec);
       }
+    }
 
-      if (animate) {
-        gsap.from(".group", { opacity: 0, y: 12, duration: 0.32, stagger: 0.05, ease: "power2.out", clearProps: "transform" });
+    // --- BUDGET ---
+    const fmtBRL = (n) => Number(n || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    function renderBudget() {
+      const l = activeList();
+      if (!l) return;
+      const b = l.budget;
+      document.getElementById("b-total").value = b.total || "";
+      const spent = b.expenses.reduce((a, e) => a + Number(e.val || 0), 0);
+      const left = Number(b.total || 0) - spent;
+      const pct = b.total > 0 ? Math.min(100, Math.round((spent / b.total) * 100)) : 0;
+      document.getElementById("b-spent").textContent = fmtBRL(spent);
+      const leftEl = document.getElementById("b-left");
+      leftEl.textContent = fmtBRL(left);
+      leftEl.style.color = left < 0 ? "var(--danger)" : "var(--done)";
+      document.getElementById("b-count").textContent = `${b.expenses.length} ${b.expenses.length === 1 ? "item" : "itens"}`;
+      document.getElementById("budget-pct").textContent = `${pct}%`;
+      gsap.to("#budget-fill", { width: `${pct}%`, duration: 0.3 });
+
+      const ul = document.getElementById("budget-list");
+      ul.innerHTML = "";
+      for (const exp of b.expenses) {
+        const li = document.createElement("li");
+        li.className = "row";
+        li.style.padding = "8px 4px";
+        li.innerHTML = `
+          <span class="group-count">${exp.cat}</span>
+          <span class="row-label">${exp.desc}</span>
+          <strong style="font-family:'JetBrains Mono',monospace; font-size:0.84rem;">${fmtBRL(exp.val)}</strong>
+          <button type="button" class="del" title="Remover">✕</button>
+        `;
+        li.querySelector(".del").addEventListener("click", () => {
+          b.expenses = b.expenses.filter(x => x.id !== exp.id);
+          saveDB();
+          renderBudget();
+        });
+        ul.appendChild(li);
       }
     }
 
-    // TTS Voice Review + Voice Selector
-    let availableVoices = [];
+    // --- MAP (OSRM) ---
+    function initMap() {
+      map = L.map("map", { scrollWheelZoom: false });
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "&copy; OpenStreetMap" }).addTo(map);
+      routeLayer = L.layerGroup().addTo(map);
+    }
+
+    async function drawRoute() {
+      const l = activeList();
+      if (!l || !map || !routeLayer) return;
+      routeLayer.clearLayers();
+      const o = l.meta.originCoords || [-14.235, -51.925];
+      const d = l.meta.destCoords || [-14.235, -51.925];
+      const pts = [o, ...(l.meta.waypointCoords || []), d];
+      L.marker(o).bindPopup(l.meta.origin || "Origem").addTo(routeLayer);
+      (l.meta.waypointCoords || []).forEach((wp, i) => L.circleMarker(wp, { radius: 6, color: "#18181b", fillColor: "#d94e28", fillOpacity: 1 }).addTo(routeLayer));
+      L.marker(d).bindPopup(l.meta.dest || "Destino").addTo(routeLayer);
+
+      if (o[0] !== d[0] || o[1] !== d[1]) {
+        try {
+          const coordStr = pts.map(p => `${p[1]},${p[0]}`).join(";");
+          const res = await fetch(`https://router.project-osrm.org/route/v1/driving/${coordStr}?overview=full&geometries=geojson`);
+          const data = await res.json();
+          if (data.routes && data.routes[0]) {
+            const r = data.routes[0];
+            const latlngs = r.geometry.coordinates.map(c => [c[1], c[0]]);
+            const line = L.polyline(latlngs, { color: "#d94e28", weight: 4 }).addTo(routeLayer);
+            map.fitBounds(line.getBounds(), { padding: [26, 26] });
+            document.getElementById("map-label").textContent = `${l.meta.origin} → ${l.meta.dest} (${Math.round(r.distance/1000)} km • ~${(r.duration/3600).toFixed(1)}h)`;
+            return;
+          }
+        } catch {}
+      }
+      map.setView(o, 4);
+    }
+
+    async function geocodePlace(q) {
+      const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(q)}`);
+      const data = await res.json();
+      return data && data[0] ? [parseFloat(data[0].lat), parseFloat(data[0].lon)] : null;
+    }
+
+    // --- TTS VOICE ---
     function populateVoices() {
       if (!("speechSynthesis" in window)) return;
       availableVoices = window.speechSynthesis.getVoices();
       const sel = document.getElementById("voice-select");
-      if (!sel) return;
       const prev = sel.value;
       sel.innerHTML = "";
-      const scoreVoice = (v) => {
-        let s = 0;
-        if (v.lang.toLowerCase().startsWith("pt-br")) s += 100;
-        else if (v.lang.toLowerCase().startsWith("pt")) s += 50;
-        if (/google|natural|neural|premium|enhanced|luciana|francisca|antonio/i.test(v.name)) s += 40;
-        if (!v.localService) s += 15;
-        return s;
-      };
-      const sorted = [...availableVoices].sort((a, b) => scoreVoice(b) - scoreVoice(a));
-      sorted.forEach((v, i) => {
+      const score = (v) => (v.lang.toLowerCase().startsWith("pt-br") ? 100 : 0) + (/google|natural|neural|premium|enhanced|luciana/i.test(v.name) ? 40 : 0);
+      [...availableVoices].sort((a, b) => score(b) - score(a)).forEach(v => {
         const opt = document.createElement("option");
         opt.value = v.name;
         opt.textContent = `${v.name} (${v.lang})`;
@@ -1155,194 +1112,213 @@
       });
       if (prev) sel.value = prev;
     }
-    if ("speechSynthesis" in window) {
-      populateVoices();
-      window.speechSynthesis.onvoiceschanged = populateVoices;
-    }
+    if ("speechSynthesis" in window) { populateVoices(); window.speechSynthesis.onvoiceschanged = populateVoices; }
 
     function speak(text) {
-      if (!("speechSynthesis" in window)) {
-        showToast("Navegador sem suporte a TTS.");
-        return;
-      }
+      if (!("speechSynthesis" in window)) return;
       window.speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(text);
-      const chosen = document.getElementById("voice-select")?.value;
-      const v = availableVoices.find(x => x.name === chosen);
-      if (v) { u.voice = v; u.lang = v.lang; } else { u.lang = "pt-BR"; }
-      u.rate = 1.05;
+      const v = availableVoices.find(x => x.name === document.getElementById("voice-select").value);
+      if (v) { u.voice = v; u.lang = v.lang; } else u.lang = "pt-BR";
       window.speechSynthesis.speak(u);
     }
 
     function stepVoice() {
+      const l = activeList();
       document.querySelectorAll(".row.speaking").forEach(el => el.classList.remove("speaking"));
-      if (voiceIdx >= voiceQueue.length) {
-        stopVoice(true);
-        return;
-      }
+      if (!l || voiceIdx >= voiceQueue.length) return stopVoice(true);
       const item = voiceQueue[voiceIdx];
-      const catName = state.categories[item.cat] || item.cat;
-      document.getElementById("voice-status").textContent =
-        `Review por Voz (${voiceIdx + 1}/${voiceQueue.length}) • ${catName}`;
+      const cat = l.categories[item.cat] || "";
+      document.getElementById("voice-status").textContent = `Review (${voiceIdx + 1}/${voiceQueue.length}) • ${cat}`;
       document.getElementById("voice-current").textContent = item.text;
-
-      const rowEl = document.querySelector(`[data-id="${item.id}"]`);
-      if (rowEl) {
-        rowEl.classList.add("speaking");
-        rowEl.scrollIntoView({ behavior: "smooth", block: "center" });
-      }
-
-      const prefix = lastSpokenCat !== item.cat ? `${catName}. ` : "";
+      const row = document.querySelector(`[data-id="${item.id}"]`);
+      if (row) row.classList.add("speaking");
+      const prefix = lastSpokenCat !== item.cat && cat ? `${cat}. ` : "";
       lastSpokenCat = item.cat;
       speak(`${prefix}${item.text}`);
     }
 
-    function stopVoice(finished = false) {
+    function stopVoice(done = false) {
       if ("speechSynthesis" in window) window.speechSynthesis.cancel();
       document.querySelectorAll(".row.speaking").forEach(el => el.classList.remove("speaking"));
       document.getElementById("voice-bar").classList.remove("active");
-      voiceQueue = [];
-      voiceIdx = -1;
-      lastSpokenCat = null;
-      if (finished) {
-        speak("Revisão concluída!");
-        showToast("Review por voz concluído!");
-      }
+      voiceQueue = []; voiceIdx = -1; lastSpokenCat = null;
+      if (done) { speak("Revisão concluída!"); showToast("Revisão concluída!"); }
     }
 
-    document.getElementById("start-voice").addEventListener("click", () => {
-      const pool = currentFilter === "all"
-        ? state.items.filter(i => !i.done)
-        : state.items.filter(i => i.cat === currentFilter && !i.done);
-      voiceQueue = pool.length ? pool : state.items.slice();
+    // --- EVENTS ---
+    document.getElementById("nav-back").addEventListener("click", showHome);
+    document.getElementById("nav-brand").addEventListener("click", showHome);
+    document.getElementById("nav-pages").addEventListener("click", (e) => {
+      const btn = e.target.closest(".nav-tab");
+      if (btn) switchPage(btn.dataset.page);
+    });
+    document.getElementById("nav-print").addEventListener("click", () => window.print());
+
+    document.getElementById("nav-voice").addEventListener("click", () => {
+      const l = activeList();
+      if (!l) return;
+      const pool = l.items.filter(i => !i.done);
+      voiceQueue = pool.length ? pool : l.items.slice();
       if (!voiceQueue.length) return showToast("Lista vazia.");
-      voiceIdx = 0;
-      lastSpokenCat = null;
+      voiceIdx = 0; lastSpokenCat = null;
       document.getElementById("voice-bar").classList.add("active");
       stepVoice();
     });
-
     document.getElementById("v-confirm").addEventListener("click", () => {
-      const item = voiceQueue[voiceIdx];
-      if (item) {
-        item.done = true;
-        persistState();
-        render(false);
-      }
-      voiceIdx++;
-      stepVoice();
+      if (voiceQueue[voiceIdx]) { voiceQueue[voiceIdx].done = true; saveDB(); renderChecklist(); }
+      voiceIdx++; stepVoice();
     });
-
-    document.getElementById("v-skip").addEventListener("click", () => {
-      voiceIdx++;
-      stepVoice();
-    });
-
-    document.getElementById("v-repeat").addEventListener("click", () => {
-      lastSpokenCat = null;
-      stepVoice();
-    });
-
+    document.getElementById("v-skip").addEventListener("click", () => { voiceIdx++; stepVoice(); });
+    document.getElementById("v-repeat").addEventListener("click", () => { lastSpokenCat = null; stepVoice(); });
     document.getElementById("v-stop").addEventListener("click", () => stopVoice(false));
 
-    // Meta editing listeners
-    document.getElementById("trip-title").addEventListener("blur", (e) => {
-      state.meta.title = e.target.textContent.trim() || DEFAULT_STATE.meta.title;
-      persistState();
-    });
-    document.getElementById("trip-purpose").addEventListener("blur", (e) => {
-      state.meta.purpose = e.target.textContent.trim();
-      persistState();
+    document.getElementById("nav-notify").addEventListener("click", async () => {
+      if (!("Notification" in window)) return showToast("Sem suporte a notificações.");
+      let p = Notification.permission;
+      if (p === "default") p = await Notification.requestPermission();
+      if (p !== "granted") return showToast("Permissão negada.");
+      const l = activeList();
+      const pend = l.items.filter(i => !i.done).length;
+      new Notification(l.meta.title, { body: `Você tem ${pend} itens pendentes nesta lista.` });
+      showToast("Notificação enviada!");
     });
 
+    // Create List Modal
+    document.getElementById("open-create-modal").addEventListener("click", () => {
+      document.getElementById("create-modal").classList.add("open");
+      document.getElementById("c-title").focus();
+    });
+    document.getElementById("cancel-create").addEventListener("click", () => {
+      document.getElementById("create-modal").classList.remove("open");
+    });
+    document.getElementById("create-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const title = document.getElementById("c-title").value.trim();
+      if (!title) return;
+      const newList = {
+        id: "list_" + Date.now(),
+        meta: { title, purpose: document.getElementById("c-purpose").value.trim(), origin: "", dest: "", waypoints: "", transport: "Ônibus", duration: "" },
+        modules: {
+          checklist: document.getElementById("mod-checklist").checked,
+          voice: document.getElementById("mod-voice").checked,
+          budget: document.getElementById("mod-budget").checked,
+          map: document.getElementById("mod-map").checked,
+          notify: document.getElementById("mod-notify").checked
+        },
+        categories: {},
+        items: [],
+        budget: { total: 0, expenses: [] }
+      };
+      db.lists.unshift(newList);
+      saveDB();
+      document.getElementById("create-form").reset();
+      document.getElementById("create-modal").classList.remove("open");
+      openList(newList.id);
+    });
+
+    // Checklist actions
+    document.getElementById("add-cat-btn").addEventListener("click", () => {
+      const l = activeList();
+      if (!l) return;
+      const name = prompt("Nome da nova categoria:");
+      if (!name || !name.trim()) return;
+      l.categories["cat_" + Date.now()] = name.trim();
+      saveDB();
+      renderChecklist();
+    });
+
+    document.getElementById("tabs").addEventListener("click", (e) => {
+      const btn = e.target.closest(".tab");
+      if (!btn) return;
+      currentFilter = btn.dataset.filter;
+      renderChecklist();
+    });
+
+    document.getElementById("add-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const l = activeList();
+      if (!l) return;
+      const input = document.getElementById("new-item");
+      const text = input.value.trim();
+      let cat = document.getElementById("new-cat").value;
+      if (!text) return;
+      if (!cat) {
+        cat = "cat_" + Date.now();
+        l.categories[cat] = "Geral";
+      }
+      l.items.push({ id: "i_" + Date.now(), cat, text, done: false });
+      input.value = "";
+      saveDB();
+      renderChecklist();
+    });
+
+    // Meta & Budget & Map listeners
+    document.getElementById("trip-title").addEventListener("blur", (e) => {
+      const l = activeList();
+      if (l) { l.meta.title = e.target.textContent.trim() || "Sem título"; saveDB(); }
+    });
+    document.getElementById("trip-purpose").addEventListener("blur", (e) => {
+      const l = activeList();
+      if (l) { l.meta.purpose = e.target.textContent.trim(); saveDB(); }
+    });
     ["f-origin", "f-dest", "f-transport", "f-duration"].forEach(id => {
       document.getElementById(id).addEventListener("change", () => {
-        state.meta.origin = document.getElementById("f-origin").value.trim();
-        state.meta.dest = document.getElementById("f-dest").value.trim();
-        state.meta.transport = document.getElementById("f-transport").value;
-        state.meta.duration = document.getElementById("f-duration").value.trim();
-        syncMetaUI();
-        persistState();
+        const l = activeList();
+        if (!l) return;
+        l.meta.origin = document.getElementById("f-origin").value.trim();
+        l.meta.dest = document.getElementById("f-dest").value.trim();
+        l.meta.transport = document.getElementById("f-transport").value;
+        l.meta.duration = document.getElementById("f-duration").value.trim();
+        saveDB();
       });
+    });
+
+    document.getElementById("b-total").addEventListener("change", (e) => {
+      const l = activeList();
+      if (!l) return;
+      l.budget.total = Math.max(0, parseFloat(e.target.value) || 0);
+      saveDB();
+      renderBudget();
+    });
+    document.getElementById("budget-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const l = activeList();
+      if (!l) return;
+      const desc = document.getElementById("b-desc").value.trim();
+      const cat = document.getElementById("b-cat").value;
+      const val = parseFloat(document.getElementById("b-val").value);
+      if (!desc || isNaN(val) || val < 0) return;
+      l.budget.expenses.push({ id: "e_" + Date.now(), desc, cat, val });
+      document.getElementById("b-desc").value = "";
+      document.getElementById("b-val").value = "";
+      saveDB();
+      renderBudget();
     });
 
     document.getElementById("update-map").addEventListener("click", async () => {
-      state.meta.origin = document.getElementById("f-origin").value.trim();
-      state.meta.dest = document.getElementById("f-dest").value.trim();
-      state.meta.waypoints = document.getElementById("f-waypoints").value.trim();
-      if (!state.meta.origin || !state.meta.dest) return showToast("Informe origem e destino.");
-      showToast("Traçando rota real (OSRM)...");
+      const l = activeList();
+      if (!l) return;
+      l.meta.origin = document.getElementById("f-origin").value.trim();
+      l.meta.dest = document.getElementById("f-dest").value.trim();
+      l.meta.waypoints = document.getElementById("f-waypoints").value.trim();
+      if (!l.meta.origin || !l.meta.dest) return showToast("Informe origem e destino.");
+      showToast("Traçando rota...");
       try {
-        const wpNames = state.meta.waypoints ? state.meta.waypoints.split(";").map(s => s.trim()).filter(Boolean) : [];
-        const [o, d, ...wps] = await Promise.all([
-          geocodePlace(state.meta.origin),
-          geocodePlace(state.meta.dest),
-          ...wpNames.map(geocodePlace)
-        ]);
-        if (o) state.meta.originCoords = o;
-        if (d) state.meta.destCoords = d;
-        state.meta.waypointCoords = wps.filter(Boolean);
-        await drawRoute();
-        persistState();
-        showToast("Rota atualizada!");
-      } catch {
-        showToast("Erro ao traçar rota.");
-      }
+        const wps = l.meta.waypoints ? l.meta.waypoints.split(";").map(s => s.trim()).filter(Boolean) : [];
+        const [o, d, ...wpCoords] = await Promise.all([geocodePlace(l.meta.origin), geocodePlace(l.meta.dest), ...wps.map(geocodePlace)]);
+        if (o) l.meta.originCoords = o;
+        if (d) l.meta.destCoords = d;
+        l.meta.waypointCoords = wpCoords.filter(Boolean);
+        saveDB();
+        drawRoute();
+      } catch { showToast("Erro ao traçar rota."); }
     });
 
-    document.getElementById("print-btn").addEventListener("click", () => window.print());
-
-    // Browser Notifications + Open-Meteo Weather
-    async function fetchWeatherSummary() {
-      const coords = state.meta.destCoords;
-      if (!coords) return "Clima indisponível";
-      try {
-        const url = `https://api.open-meteo.com/v1/forecast?latitude=${coords[0]}&longitude=${coords[1]}&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=3`;
-        const res = await fetch(url);
-        const data = await res.json();
-        const tMax = Math.round(data.daily.temperature_2m_max[0]);
-        const tMin = Math.round(data.daily.temperature_2m_min[0]);
-        const rain = data.daily.precipitation_probability_max[0];
-        return `${state.meta.dest}: ${tMin}°C–${tMax}°C | Chuva: ${rain}%`;
-      } catch {
-        return `${state.meta.dest}: verifique o clima antes de sair.`;
-      }
-    }
-
-    document.getElementById("notify-btn").addEventListener("click", async () => {
-      if (!("Notification" in window)) {
-        showToast("Navegador sem suporte a notificações.");
-        return;
-      }
-      let perm = Notification.permission;
-      if (perm === "default") perm = await Notification.requestPermission();
-      if (perm !== "granted") {
-        showToast("Permissão de notificação negada.");
-        return;
-      }
-      const pending = (cat) => state.items.filter(i => i.cat === cat && !i.done).length;
-      const weather = await fetchWeatherSummary();
-      const notes = [
-        ["Bolsa de Mão", `Confira sua bolsa de mão (${pending("mao")} pendentes).`],
-        ["Apresentação", `Confira roupas e materiais da apresentação (${pending("apres")} pendentes).`],
-        ["Mala", `Confira sua mala principal (${pending("mala")} pendentes).`],
-        ["Clima no Destino", weather]
-      ];
-      notes.forEach(([title, body], idx) => {
-        setTimeout(() => new Notification(title, { body }), idx * 900);
-      });
-      showToast("Notificações enviadas!");
-    });
-
-    // Auth (Login / Register) with per-user localStorage
-    const USERS_KEY = "pm_users_v1";
-    const SESSION_KEY = "pm_session_user";
+    // --- AUTH ---
     let authMode = "login";
-
-    function getUsers() {
-      try { return JSON.parse(localStorage.getItem(USERS_KEY) || "{}"); } catch { return {}; }
-    }
-    function setUsers(u) { localStorage.setItem(USERS_KEY, JSON.stringify(u)); }
+    const getUsers = () => { try { return JSON.parse(localStorage.getItem(USERS_KEY) || "{}"); } catch { return {}; } };
+    const setUsers = (u) => localStorage.setItem(USERS_KEY, JSON.stringify(u));
 
     function updateAuthUI() {
       const isReg = authMode === "register";
@@ -1362,212 +1338,51 @@
 
     document.getElementById("auth-form").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const userEl = document.getElementById("auth-user");
-      const passEl = document.getElementById("auth-pass");
-      const nameEl = document.getElementById("auth-name");
-      const emailEl = document.getElementById("auth-email");
-      const user = userEl.value.trim().toLowerCase();
-      const pass = passEl.value;
-      const name = nameEl.value.trim();
-      const email = emailEl.value.trim().toLowerCase();
-      const err = document.getElementById("auth-err");
-      const users = getUsers();
-
+      const userEl = document.getElementById("auth-user"), passEl = document.getElementById("auth-pass");
+      const nameEl = document.getElementById("auth-name"), emailEl = document.getElementById("auth-email");
+      const user = userEl.value.trim().toLowerCase(), pass = passEl.value;
+      const name = nameEl.value.trim(), email = emailEl.value.trim().toLowerCase();
+      const err = document.getElementById("auth-err"), users = getUsers();
       [userEl, passEl, nameEl, emailEl].forEach(el => el.classList.remove("invalid"));
       err.textContent = "";
 
       if (authMode === "register") {
-        if (!name || !email || !user || !pass) {
-          if (!name) nameEl.classList.add("invalid");
-          if (!email) emailEl.classList.add("invalid");
-          if (!user) userEl.classList.add("invalid");
-          if (!pass) passEl.classList.add("invalid");
-          err.textContent = "Preencha todos os campos.";
-          return;
-        }
-        if (users[user]) {
-          userEl.classList.add("invalid");
-          err.textContent = "Usuário já existe.";
-          return;
-        }
+        if (!name || !email || !user || !pass) { err.textContent = "Preencha todos os campos."; return; }
+        if (users[user]) { userEl.classList.add("invalid"); err.textContent = "Usuário já existe."; return; }
         users[user] = { name, email, pass: btoa(pass) };
         setUsers(users);
       } else {
         const rec = users[user];
-        const savedPass = typeof rec === "string" ? rec : rec?.pass;
-        if (!user || !pass || !rec || savedPass !== btoa(pass)) {
-          userEl.classList.add("invalid");
-          passEl.classList.add("invalid");
+        const saved = typeof rec === "string" ? rec : rec?.pass;
+        if (!user || !pass || !rec || saved !== btoa(pass)) {
+          userEl.classList.add("invalid"); passEl.classList.add("invalid");
           err.textContent = "Usuário ou senha inválidos.";
           return;
         }
       }
-
       localStorage.setItem(SESSION_KEY, user);
-      document.getElementById("auth-overlay").style.display = "none";
+      document.getElementById("auth-overlay").classList.remove("open");
       document.body.style.overflow = "";
-      state = await loadState();
-      syncMetaUI();
-      drawRoute();
-      render(true);
-      renderBudget();
+      db = await loadDB();
+      showHome();
     });
 
     document.getElementById("logout-btn").addEventListener("click", () => {
       localStorage.removeItem(SESSION_KEY);
-      document.getElementById("auth-overlay").style.display = "grid";
+      document.getElementById("auth-overlay").classList.add("open");
       document.body.style.overflow = "hidden";
       document.getElementById("auth-pass").value = "";
     });
 
-    if (localStorage.getItem(SESSION_KEY)) {
-      document.getElementById("auth-overlay").style.display = "none";
-      document.body.style.overflow = "";
-    } else {
-      document.body.style.overflow = "hidden";
-    }
-
-    // Page switcher (Checklist / Orçamento / Mapa)
-    document.getElementById("page-nav").addEventListener("click", (e) => {
-      const btn = e.target.closest(".page-tab");
-      if (!btn) return;
-      const page = btn.dataset.page;
-      document.querySelectorAll(".page-tab").forEach(t => t.classList.toggle("active", t.dataset.page === page));
-      document.querySelectorAll(".view-pane").forEach(p => p.classList.toggle("active", p.id === `pane-${page}`));
-      if (page === "map" && map) {
-        setTimeout(() => { map.invalidateSize(); drawRoute(); }, 80);
-      }
-    });
-
-    // Add Category
-    document.getElementById("add-cat-btn").addEventListener("click", () => {
-      const name = prompt("Nome da nova categoria:");
-      if (!name || !name.trim()) return;
-      const key = "cat_" + Date.now();
-      state.categories[key] = name.trim();
-      persistState();
-      render(true);
-      showToast(`Categoria "${name.trim()}" criada.`);
-    });
-
-    document.getElementById("tabs").addEventListener("click", (e) => {
-      const btn = e.target.closest(".tab");
-      if (!btn) return;
-      document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
-      btn.classList.add("active");
-      currentFilter = btn.dataset.filter;
-      render(true);
-    });
-
-    document.getElementById("add-form").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const input = document.getElementById("new-item");
-      const cat = document.getElementById("new-cat").value;
-      const text = input.value.trim();
-      if (!text) return;
-      const id = "c_" + Date.now();
-      state.items.push({ id, cat, text, done: false });
-      input.value = "";
-      persistState();
-      if (currentFilter !== "all" && currentFilter !== cat) {
-        currentFilter = "all";
-        document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.filter === "all"));
-      }
-      render(false);
-    });
-
-    document.getElementById("export-json").addEventListener("click", () => {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "packing-manifest.json";
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast("JSON exportado.");
-    });
-
-    document.getElementById("uncheck-all").addEventListener("click", () => {
-      state.items.forEach(i => i.done = false);
-      persistState();
-      render(true);
-    });
-
-    document.getElementById("reset-default").addEventListener("click", () => {
-      state = structuredClone(DEFAULT_STATE);
-      syncMetaUI();
-      drawRoute();
-      persistState();
-      render(true);
-      showToast("Manifesto restaurado.");
-    });
-
-    // Budget Panel (Orçamento)
-    const fmtBRL = (n) => Number(n || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
-
-    function renderBudget() {
-      const b = state.budget || { total: 0, expenses: [] };
-      document.getElementById("b-total").value = b.total || "";
-      const spent = b.expenses.reduce((acc, e) => acc + Number(e.val || 0), 0);
-      const left = Number(b.total || 0) - spent;
-      const pct = b.total > 0 ? Math.min(100, Math.round((spent / b.total) * 100)) : 0;
-
-      document.getElementById("b-spent").textContent = fmtBRL(spent);
-      const leftEl = document.getElementById("b-left");
-      leftEl.textContent = fmtBRL(left);
-      leftEl.style.color = left < 0 ? "var(--danger)" : "var(--done)";
-      document.getElementById("b-count").textContent = `${b.expenses.length} ${b.expenses.length === 1 ? "item" : "itens"}`;
-      document.getElementById("budget-pct").textContent = `${pct}%`;
-      gsap.to("#budget-fill", { width: `${pct}%`, duration: 0.35, ease: "power2.out" });
-
-      const ul = document.getElementById("budget-list");
-      ul.innerHTML = "";
-      for (const exp of b.expenses) {
-        const li = document.createElement("li");
-        li.className = "row";
-        li.style.padding = "8px 4px";
-        li.innerHTML = `
-          <span class="group-count">${exp.cat}</span>
-          <span class="row-label">${exp.desc}</span>
-          <strong style="font-family:'JetBrains Mono',monospace; font-size:0.84rem;">${fmtBRL(exp.val)}</strong>
-          <button type="button" class="del" title="Remover">✕</button>
-        `;
-        li.querySelector(".del").addEventListener("click", () => {
-          state.budget.expenses = state.budget.expenses.filter(x => x.id !== exp.id);
-          persistState();
-          renderBudget();
-        });
-        ul.appendChild(li);
-      }
-    }
-
-    document.getElementById("b-total").addEventListener("change", (e) => {
-      state.budget.total = Math.max(0, parseFloat(e.target.value) || 0);
-      persistState();
-      renderBudget();
-    });
-
-    document.getElementById("budget-form").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const desc = document.getElementById("b-desc").value.trim();
-      const cat = document.getElementById("b-cat").value;
-      const val = parseFloat(document.getElementById("b-val").value);
-      if (!desc || isNaN(val) || val < 0) return;
-      state.budget.expenses.push({ id: "b_" + Date.now(), desc, cat, val });
-      document.getElementById("b-desc").value = "";
-      document.getElementById("b-val").value = "";
-      persistState();
-      renderBudget();
-    });
-
     (async () => {
-      state = await loadState();
-      syncMetaUI();
-      initMap();
-      render(false);
-      renderBudget();
-      gsap.from(".masthead", { opacity: 0, y: -10, duration: 0.38, ease: "power2.out" });
-      gsap.from(".map-card, .tabs, .add-bar", { opacity: 0, y: 10, duration: 0.32, stagger: 0.05, delay: 0.08, ease: "power2.out" });
+      if (localStorage.getItem(SESSION_KEY)) {
+        document.getElementById("auth-overlay").classList.remove("open");
+        document.body.style.overflow = "";
+        db = await loadDB();
+        showHome();
+      } else {
+        document.body.style.overflow = "hidden";
+      }
     })();
   </script>
 </body>
