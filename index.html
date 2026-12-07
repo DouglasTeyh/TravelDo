@@ -519,9 +519,14 @@
   <header class="navbar">
     <div class="nav-inner">
       <div class="nav-left">
-        <button type="button" class="nav-back" id="nav-back">← Listas</button>
+        <button type="button" class="nav-back" id="nav-back">← Voltar</button>
         <span class="brand" id="nav-brand">TravelDo</span>
       </div>
+
+      <nav class="nav-center visible" id="nav-home-tabs" aria-label="Principal">
+        <button type="button" class="nav-tab active" id="home-tab-lists">Minhas Listas</button>
+        <button type="button" class="nav-tab" id="home-tab-groups">Grupos de Viagem</button>
+      </nav>
 
       <nav class="nav-center" id="nav-pages" aria-label="Módulos">
         <button type="button" class="nav-tab active" data-page="checklist" id="tab-checklist">Checklist</button>
@@ -540,15 +545,122 @@
 
   <!-- HOME DASHBOARD -->
   <main class="wrap" id="screen-home">
-    <div class="dash-head">
-      <div>
-        <h1>Minhas Listas</h1>
-        <p>Crie listas modulares e ative apenas os recursos que precisar.</p>
+    <div id="home-lists-view">
+      <div class="dash-head">
+        <div>
+          <h1>Minhas Listas</h1>
+          <p>Crie listas modulares e ative apenas os recursos que precisar.</p>
+        </div>
+        <button type="button" class="btn-add" id="open-create-modal">+ Nova Lista</button>
       </div>
-      <button type="button" class="btn-add" id="open-create-modal">+ Nova Lista</button>
+      <div id="dash-grid" class="dash-grid"></div>
     </div>
-    <div id="dash-grid" class="dash-grid"></div>
+
+    <div id="home-groups-view" style="display:none;">
+      <div class="dash-head">
+        <div>
+          <h1>Grupos de Viagem</h1>
+          <p>Acompanhamento em tempo real (GPS + mapa + chat) para excursões e turmas.</p>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn-subtle" id="open-join-group">Entrar com Código</button>
+          <button type="button" class="btn-add" id="open-create-group">+ Criar Grupo</button>
+        </div>
+      </div>
+      <div id="groups-grid" class="dash-grid"></div>
+    </div>
   </main>
+
+  <!-- GROUP ROOM SCREEN -->
+  <main class="wrap" id="screen-group-room" style="display:none;">
+    <section class="ws-head">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap;">
+        <div>
+          <div style="font-family:'JetBrains Mono',monospace; font-size:0.75rem; color:var(--ink-2); margin-bottom:4px;">
+            CÓDIGO: <strong id="gr-code" style="color:var(--accent); font-size:0.9rem; letter-spacing:0.08em;">------</strong>
+            • <span id="gr-role-badge">Participante</span>
+          </div>
+          <h1 id="gr-title">Grupo</h1>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn-add" id="gr-share-gps">● Ativar GPS Real</button>
+          <button type="button" class="btn-subtle" id="gr-sim-gps">Simular GPS</button>
+          <button type="button" class="btn-subtle" id="gr-set-fence" style="display:none;">Definir Área Segura</button>
+        </div>
+      </div>
+    </section>
+
+    <div style="display:grid; grid-template-columns:1fr; gap:16px;">
+      <section class="map-card">
+        <div class="map-head">
+          <span id="gr-map-status">Mapa ao vivo (OpenStreetMap) — 0 online</span>
+          <span id="gr-fence-status" style="color:var(--done);"></span>
+        </div>
+        <div id="group-map" style="height:340px; width:100%; z-index:1;"></div>
+      </section>
+
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:16px;">
+        <section class="group" style="margin-bottom:0;">
+          <div class="group-head">
+            <h2 class="group-title">Membros</h2>
+            <span class="group-count" id="gr-member-count">0</span>
+          </div>
+          <div id="gr-add-member-bar" style="display:none; padding:10px 12px; border-bottom:1px solid var(--rule); gap:6px;">
+            <input id="gr-add-user" type="text" placeholder="Adicionar por usuário..." style="flex:1; padding:7px 10px; border:1px solid var(--rule-strong); border-radius:6px; font-size:0.84rem;" />
+            <button type="button" class="btn-subtle" id="gr-add-user-btn">+ Add</button>
+          </div>
+          <ul id="gr-members"></ul>
+        </section>
+
+        <section class="group" style="margin-bottom:0; display:flex; flex-direction:column;">
+          <div class="group-head">
+            <h2 class="group-title">Bate-papo do Grupo</h2>
+            <span class="group-count" id="gr-chat-count">0</span>
+          </div>
+          <div id="gr-chat-log" style="padding:12px; max-height:240px; overflow-y:auto; display:flex; flex-direction:column; gap:8px; flex:1;"></div>
+          <form id="gr-chat-form" style="display:flex; gap:6px; padding:10px; border-top:1px solid var(--rule); background:var(--paper);">
+            <input id="gr-chat-input" type="text" placeholder="Enviar mensagem..." required style="flex:1; padding:8px 10px; border:1px solid var(--rule-strong); border-radius:6px; font-size:0.86rem; background:var(--surface);" />
+            <button type="submit" class="btn-add" style="padding:8px 14px;">Enviar</button>
+          </form>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <!-- CREATE GROUP MODAL -->
+  <div class="modal-backdrop" id="create-group-modal">
+    <form class="modal-card" id="create-group-form">
+      <h2 style="font-size:1.25rem;">Criar Grupo de Viagem</h2>
+      <div class="fl-group">
+        <input id="cg-name" type="text" placeholder=" " required />
+        <label for="cg-name">Nome da excursão / grupo</label>
+      </div>
+      <div class="fl-group">
+        <input id="cg-desc" type="text" placeholder=" " />
+        <label for="cg-desc">Descrição (ex: IFPE Fortaleza — 93 alunos)</label>
+      </div>
+      <div style="display:flex; gap:8px; justify-content:flex-end;">
+        <button type="button" class="btn-subtle" id="cancel-create-group">Cancelar</button>
+        <button type="submit" class="btn-add">Criar (Gerar Código 6 dígitos)</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- JOIN GROUP MODAL -->
+  <div class="modal-backdrop" id="join-group-modal">
+    <form class="modal-card" id="join-group-form">
+      <h2 style="font-size:1.25rem;">Entrar em Grupo</h2>
+      <div class="fl-group">
+        <input id="jg-code" type="text" placeholder=" " maxlength="6" required style="text-transform:uppercase; font-family:'JetBrains Mono',monospace; letter-spacing:0.15em;" />
+        <label for="jg-code">Código de 6 caracteres</label>
+      </div>
+      <div id="jg-err" style="min-height:18px; color:var(--danger); font-size:0.82rem;"></div>
+      <div style="display:flex; gap:8px; justify-content:flex-end;">
+        <button type="button" class="btn-subtle" id="cancel-join-group">Cancelar</button>
+        <button type="submit" class="btn-add">Entrar</button>
+      </div>
+    </form>
+  </div>
 
   <!-- WORKSPACE SCREEN -->
   <main class="wrap" id="screen-workspace" style="display:none;">
@@ -798,13 +910,17 @@
     // --- DASHBOARD ---
     function showHome() {
       stopVoice(false);
+      leaveGroupRoom();
       activeListId = null;
       document.getElementById("screen-home").style.display = "block";
       document.getElementById("screen-workspace").style.display = "none";
+      document.getElementById("screen-group-room").style.display = "none";
       document.getElementById("nav-back").style.display = "none";
+      document.getElementById("nav-home-tabs").classList.add("visible");
       document.getElementById("nav-pages").classList.remove("visible");
       ["nav-voice", "nav-notify", "nav-print"].forEach(id => document.getElementById(id).style.display = "none");
       renderDashboard();
+      renderGroupsList();
     }
 
     function renderDashboard() {
@@ -857,8 +973,10 @@
       if (!l) return showHome();
 
       document.getElementById("screen-home").style.display = "none";
+      document.getElementById("screen-group-room").style.display = "none";
       document.getElementById("screen-workspace").style.display = "block";
       document.getElementById("nav-back").style.display = "inline-block";
+      document.getElementById("nav-home-tabs").classList.remove("visible");
       document.getElementById("nav-pages").classList.add("visible");
       document.getElementById("nav-print").style.display = "inline-block";
 
@@ -1374,11 +1492,333 @@
       document.getElementById("auth-pass").value = "";
     });
 
+    // --- GRUPOS DE VIAGEM (REAL-TIME GPS + CHAT + 6-CHAR CODE) ---
+    const GROUPS_KEY = "traveldo_groups_v1";
+    const GROUPS_API = "/api/groups";
+    let groupsDB = [];
+    let activeGroupCode = null;
+    let groupMap = null, groupLayer = null, gpsWatchId = null, groupPollId = null;
+
+    function genCode6() {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      let out = "";
+      for (let i = 0; i < 6; i++) out += chars[Math.floor(Math.random() * chars.length)];
+      return out;
+    }
+
+    function currentUser() { return localStorage.getItem(SESSION_KEY) || "anon"; }
+
+    async function loadGroups() {
+      try {
+        const res = await fetch(GROUPS_API, { cache: "no-store" });
+        if (res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data)) { groupsDB = data; return groupsDB; }
+        }
+      } catch {}
+      try {
+        const raw = localStorage.getItem(GROUPS_KEY);
+        groupsDB = raw ? JSON.parse(raw) : [];
+      } catch { groupsDB = []; }
+      return groupsDB;
+    }
+
+    async function saveGroups() {
+      localStorage.setItem(GROUPS_KEY, JSON.stringify(groupsDB));
+      try {
+        await fetch(GROUPS_API, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(groupsDB)
+        });
+      } catch {}
+    }
+
+    function activeGroup() { return groupsDB.find(g => g.code === activeGroupCode) || null; }
+
+    function distMeters(a, b) {
+      const R = 6371000, toRad = x => x * Math.PI / 180;
+      const dLat = toRad(b[0] - a[0]), dLon = toRad(b[1] - a[1]);
+      const s = Math.sin(dLat/2)**2 + Math.cos(toRad(a[0]))*Math.cos(toRad(b[0]))*Math.sin(dLon/2)**2;
+      return 2 * R * Math.atan2(Math.sqrt(s), Math.sqrt(1-s));
+    }
+
+    function renderGroupsList() {
+      const grid = document.getElementById("groups-grid");
+      if (!grid) return;
+      grid.innerHTML = "";
+      const me = currentUser();
+      const mine = groupsDB.filter(g => g.members.some(m => m.user === me));
+      if (!mine.length) {
+        grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">Nenhum grupo ainda. Crie um grupo (Responsável) ou entre com um código de 6 dígitos.</div>`;
+        return;
+      }
+      for (const g of mine) {
+        const myRole = g.members.find(m => m.user === me)?.role || "Participante";
+        const card = document.createElement("div");
+        card.className = "list-card";
+        card.innerHTML = `
+          <div class="list-card-top">
+            <div>
+              <h3>${g.name}</h3>
+              <div class="list-card-sub">${g.desc || "Grupo de viagem"}</div>
+            </div>
+            <span class="mod-pill" style="color:var(--accent); font-weight:700;">${g.code}</span>
+          </div>
+          <div class="mod-pills">
+            <span class="mod-pill">${myRole}</span>
+            <span class="mod-pill">${g.members.length} membros</span>
+          </div>
+        `;
+        card.addEventListener("click", () => openGroupRoom(g.code));
+        grid.appendChild(card);
+      }
+    }
+
+    function openGroupRoom(code) {
+      activeGroupCode = code;
+      const g = activeGroup();
+      if (!g) return showHome();
+      document.getElementById("screen-home").style.display = "none";
+      document.getElementById("screen-workspace").style.display = "none";
+      document.getElementById("screen-group-room").style.display = "block";
+      document.getElementById("nav-back").style.display = "inline-block";
+      document.getElementById("nav-home-tabs").classList.remove("visible");
+      document.getElementById("nav-pages").classList.remove("visible");
+
+      if (!groupMap) {
+        groupMap = L.map("group-map", { scrollWheelZoom: false });
+        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", { attribution: "&copy; OpenStreetMap" }).addTo(groupMap);
+        groupLayer = L.layerGroup().addTo(groupMap);
+      }
+      setTimeout(() => { groupMap.invalidateSize(); renderGroupRoom(); }, 60);
+
+      if (groupPollId) clearInterval(groupPollId);
+      groupPollId = setInterval(async () => {
+        if (!activeGroupCode) return;
+        await loadGroups();
+        renderGroupRoom();
+      }, 2500);
+    }
+
+    function leaveGroupRoom() {
+      activeGroupCode = null;
+      if (gpsWatchId !== null && navigator.geolocation) {
+        navigator.geolocation.clearWatch(gpsWatchId);
+        gpsWatchId = null;
+      }
+      if (groupPollId) { clearInterval(groupPollId); groupPollId = null; }
+    }
+
+    function renderGroupRoom() {
+      const g = activeGroup();
+      if (!g) return;
+      const me = currentUser();
+      const myRec = g.members.find(m => m.user === me);
+      const isResp = myRec?.role === "Responsável";
+
+      document.getElementById("gr-title").textContent = g.name;
+      document.getElementById("gr-code").textContent = g.code;
+      document.getElementById("gr-role-badge").textContent = isResp ? "Responsável" : "Participante";
+      document.getElementById("gr-set-fence").style.display = isResp ? "inline-block" : "none";
+      document.getElementById("gr-add-member-bar").style.display = isResp ? "flex" : "none";
+      document.getElementById("gr-member-count").textContent = g.members.length;
+      document.getElementById("gr-chat-count").textContent = g.chat.length;
+
+      // Members & Map
+      const memUl = document.getElementById("gr-members");
+      memUl.innerHTML = "";
+      if (groupLayer) groupLayer.clearLayers();
+      const pts = [];
+      let online = 0;
+
+      if (g.fence && groupLayer) {
+        L.circle(g.fence.center, { radius: g.fence.radius, color: "#1f7a4c", fillColor: "#1f7a4c", fillOpacity: 0.1, weight: 2 }).addTo(groupLayer);
+        document.getElementById("gr-fence-status").textContent = `Área segura: ${g.fence.radius}m`;
+      } else {
+        document.getElementById("gr-fence-status").textContent = "";
+      }
+
+      for (const m of g.members) {
+        const hasLoc = Array.isArray(m.coords);
+        let outside = false;
+        if (hasLoc) {
+          online++;
+          pts.push(m.coords);
+          if (g.fence && m.role !== "Responsável") {
+            outside = distMeters(g.fence.center, m.coords) > g.fence.radius;
+          }
+          if (groupLayer) {
+            const color = outside ? "#b91c1c" : (m.role === "Responsável" ? "#18181b" : "#d94e28");
+            L.circleMarker(m.coords, { radius: 8, color: "#fff", weight: 2, fillColor: color, fillOpacity: 1 })
+              .bindPopup(`<strong>${m.user}</strong> (${m.role})${outside ? "<br><span style='color:#b91c1c'>FORA DA ÁREA SEGURA!</span>" : ""}`)
+              .addTo(groupLayer);
+          }
+        }
+        const li = document.createElement("li");
+        li.className = "row";
+        li.innerHTML = `
+          <span style="width:8px; height:8px; border-radius:50%; background:${outside ? "var(--danger)" : (hasLoc ? "var(--done)" : "var(--ink-3)")}; flex-shrink:0;"></span>
+          <span class="row-label"><strong>${m.user}</strong> <span style="color:var(--ink-3); font-size:0.78rem;">(${m.role})</span></span>
+          <span class="group-count" style="color:${outside ? "var(--danger)" : "var(--ink-2)"};">${outside ? "FORA!" : (hasLoc ? "GPS OK" : "Offline")}</span>
+        `;
+        memUl.appendChild(li);
+      }
+
+      document.getElementById("gr-map-status").textContent = `Mapa ao vivo (OpenStreetMap) — ${online}/${g.members.length} com GPS`;
+      if (groupMap && pts.length) {
+        groupMap.fitBounds(pts, { padding: [36, 36], maxZoom: 16 });
+      } else if (groupMap) {
+        groupMap.setView([-3.7172, -38.5433], 12);
+      }
+
+      // Chat
+      const log = document.getElementById("gr-chat-log");
+      log.innerHTML = "";
+      for (const msg of g.chat.slice(-40)) {
+        const d = document.createElement("div");
+        d.style.cssText = "font-size:0.86rem; background:var(--paper); padding:7px 10px; border-radius:6px; border:1px solid var(--rule);";
+        d.innerHTML = `<div style="font-size:0.72rem; color:var(--ink-3); margin-bottom:2px;"><strong>${msg.user}</strong> • ${msg.role} • ${msg.time}</div><div>${msg.text}</div>`;
+        log.appendChild(d);
+      }
+      log.scrollTop = log.scrollHeight;
+    }
+
+    // Home tabs switch
+    document.getElementById("home-tab-lists").addEventListener("click", () => {
+      document.getElementById("home-tab-lists").classList.add("active");
+      document.getElementById("home-tab-groups").classList.remove("active");
+      document.getElementById("home-lists-view").style.display = "block";
+      document.getElementById("home-groups-view").style.display = "none";
+    });
+    document.getElementById("home-tab-groups").addEventListener("click", async () => {
+      document.getElementById("home-tab-groups").classList.add("active");
+      document.getElementById("home-tab-lists").classList.remove("active");
+      document.getElementById("home-lists-view").style.display = "none";
+      document.getElementById("home-groups-view").style.display = "block";
+      await loadGroups();
+      renderGroupsList();
+    });
+
+    // Create & Join group modals
+    document.getElementById("open-create-group").addEventListener("click", () => document.getElementById("create-group-modal").classList.add("open"));
+    document.getElementById("cancel-create-group").addEventListener("click", () => document.getElementById("create-group-modal").classList.remove("open"));
+    document.getElementById("create-group-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const name = document.getElementById("cg-name").value.trim();
+      if (!name) return;
+      const g = {
+        code: genCode6(),
+        name,
+        desc: document.getElementById("cg-desc").value.trim(),
+        fence: null,
+        members: [{ user: currentUser(), role: "Responsável", coords: null }],
+        chat: []
+      };
+      await loadGroups();
+      groupsDB.unshift(g);
+      await saveGroups();
+      document.getElementById("create-group-form").reset();
+      document.getElementById("create-group-modal").classList.remove("open");
+      openGroupRoom(g.code);
+      showToast(`Grupo criado! Código: ${g.code}`);
+    });
+
+    document.getElementById("open-join-group").addEventListener("click", () => {
+      document.getElementById("jg-err").textContent = "";
+      document.getElementById("join-group-modal").classList.add("open");
+    });
+    document.getElementById("cancel-join-group").addEventListener("click", () => document.getElementById("join-group-modal").classList.remove("open"));
+    document.getElementById("join-group-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const code = document.getElementById("jg-code").value.trim().toUpperCase();
+      await loadGroups();
+      const g = groupsDB.find(x => x.code === code);
+      if (!g) { document.getElementById("jg-err").textContent = "Código não encontrado."; return; }
+      const me = currentUser();
+      if (!g.members.some(m => m.user === me)) {
+        g.members.push({ user: me, role: "Participante", coords: null });
+        await saveGroups();
+      }
+      document.getElementById("join-group-form").reset();
+      document.getElementById("join-group-modal").classList.remove("open");
+      openGroupRoom(g.code);
+    });
+
+    // GPS, Sim, Fence, Add Member, Chat
+    document.getElementById("gr-share-gps").addEventListener("click", () => {
+      if (!navigator.geolocation) return showToast("Navegador sem GPS.");
+      showToast("Compartilhando GPS em tempo real...");
+      gpsWatchId = navigator.geolocation.watchPosition(async (pos) => {
+        const g = activeGroup();
+        if (!g) return;
+        const m = g.members.find(x => x.user === currentUser());
+        if (m) {
+          m.coords = [pos.coords.latitude, pos.coords.longitude];
+          await saveGroups();
+          renderGroupRoom();
+        }
+      }, () => showToast("Permissão de GPS negada."), { enableHighAccuracy: true });
+    });
+
+    document.getElementById("gr-sim-gps").addEventListener("click", async () => {
+      const g = activeGroup();
+      if (!g) return;
+      const m = g.members.find(x => x.user === currentUser());
+      if (m) {
+        m.coords = [-3.7172 + (Math.random() - 0.5) * 0.01, -38.5433 + (Math.random() - 0.5) * 0.01];
+        await saveGroups();
+        renderGroupRoom();
+        showToast("GPS simulado atualizado!");
+      }
+    });
+
+    document.getElementById("gr-set-fence").addEventListener("click", async () => {
+      const g = activeGroup();
+      if (!g) return;
+      const me = g.members.find(x => x.user === currentUser());
+      const center = me?.coords || [-3.7172, -38.5433];
+      const rad = parseInt(prompt("Raio da área segura em metros (ex: 300):", "300"), 10);
+      if (!rad || rad < 20) return;
+      g.fence = { center, radius: rad };
+      await saveGroups();
+      renderGroupRoom();
+      showToast(`Área segura de ${rad}m definida!`);
+    });
+
+    document.getElementById("gr-add-user-btn").addEventListener("click", async () => {
+      const g = activeGroup();
+      const u = document.getElementById("gr-add-user").value.trim().toLowerCase();
+      if (!g || !u) return;
+      if (!g.members.some(m => m.user === u)) {
+        g.members.push({ user: u, role: "Participante", coords: null });
+        await saveGroups();
+        renderGroupRoom();
+      }
+      document.getElementById("gr-add-user").value = "";
+    });
+
+    document.getElementById("gr-chat-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const g = activeGroup();
+      const inp = document.getElementById("gr-chat-input");
+      const text = inp.value.trim();
+      if (!g || !text) return;
+      const me = currentUser();
+      const role = g.members.find(m => m.user === me)?.role || "Participante";
+      const time = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+      g.chat.push({ user: me, role, text, time });
+      inp.value = "";
+      await saveGroups();
+      renderGroupRoom();
+    });
+
     (async () => {
       if (localStorage.getItem(SESSION_KEY)) {
         document.getElementById("auth-overlay").classList.remove("open");
         document.body.style.overflow = "";
         db = await loadDB();
+        await loadGroups();
         showHome();
       } else {
         document.body.style.overflow = "hidden";
