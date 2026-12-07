@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TravelDo v5.0.0</title>
+  <title>TravelDo v5.1.0</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
   <meta name="theme-color" content="#18181b" />
@@ -30,6 +30,22 @@
       --danger: #b91c1c;
       --radius: 10px;
     }
+
+    [data-theme="dark"] {
+      --paper: #111113;
+      --surface: #1b1b1f;
+      --surface-alt: #242429;
+      --ink: #efede8;
+      --ink-2: #a1a1aa;
+      --ink-3: #71717a;
+      --rule: #2c2c32;
+      --rule-strong: #3f3f46;
+      --accent: #e85d35;
+      --accent-soft: rgba(232, 93, 53, 0.14);
+      --done: #22c55e;
+      --danger: #f87171;
+    }
+    [data-theme="dark"] .navbar { background: rgba(17, 17, 19, 0.92); }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -520,12 +536,13 @@
   </style>
 </head>
 <body>
+  <div id="app-shell" style="display:none;">
   <header class="navbar">
     <div class="nav-inner">
       <div class="nav-left">
         <button type="button" class="nav-back" id="nav-back">← Voltar</button>
         <span class="brand" id="nav-brand">TravelDo</span>
-        <span class="mod-pill" id="app-version" style="font-size:0.66rem;">v5.0.0</span>
+        <span class="mod-pill" id="app-version" style="font-size:0.66rem;">v5.1.0</span>
       </div>
 
       <nav class="nav-center" id="nav-pages" aria-label="Módulos">
@@ -538,6 +555,7 @@
         <button type="button" class="nav-btn primary" id="nav-voice" style="display:none;">▶ Voz</button>
         <button type="button" class="nav-btn" id="nav-notify" style="display:none;">Notificar</button>
         <button type="button" class="nav-btn" id="nav-print" style="display:none;">Imprimir</button>
+        <button type="button" class="nav-btn" id="theme-toggle" title="Alternar tema">◐ Tema</button>
         <button type="button" class="nav-btn" id="logout-btn">Sair</button>
       </div>
     </div>
@@ -631,11 +649,34 @@
           </div>
           <div id="gr-chat-log" style="padding:12px; max-height:240px; overflow-y:auto; display:flex; flex-direction:column; gap:8px; flex:1;"></div>
           <form id="gr-chat-form" style="display:flex; gap:6px; padding:10px; border-top:1px solid var(--rule); background:var(--paper);">
-            <input id="gr-chat-input" type="text" placeholder="Enviar mensagem..." required style="flex:1; padding:8px 10px; border:1px solid var(--rule-strong); border-radius:6px; font-size:0.86rem; background:var(--surface);" />
+            <input id="gr-chat-input" type="text" placeholder="Enviar mensagem..." required style="flex:1; padding:8px 10px; border:1px solid var(--rule-strong); border-radius:6px; font-size:0.86rem; background:var(--surface); color:var(--ink);" />
             <button type="submit" class="btn-add" style="padding:8px 14px;">Enviar</button>
           </form>
         </section>
       </div>
+
+      <!-- SPLITWISE GROUP EXPENSES -->
+      <section class="group" style="margin-bottom:0;">
+        <div class="group-head">
+          <h2 class="group-title">Divisão de Gastos (Splitwise)</h2>
+          <span class="group-count" id="gr-split-total">R$ 0,00</span>
+        </div>
+        <div style="padding:14px 16px; display:flex; flex-direction:column; gap:12px;">
+          <form id="gr-split-form" style="display:flex; flex-direction:column; gap:10px; background:var(--paper); padding:10px; border-radius:8px; border:1px solid var(--rule);">
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <input id="gs-desc" type="text" placeholder="Ex: Uber / Almoço / Ingresso" required style="flex:1; min-width:160px; padding:8px 10px; border:1px solid var(--rule-strong); border-radius:6px; background:var(--surface); color:var(--ink);" />
+              <input id="gs-val" type="number" min="0.01" step="0.01" placeholder="Valor total R$" required style="width:130px; padding:8px 10px; border:1px solid var(--rule-strong); border-radius:6px; background:var(--surface); color:var(--ink);" />
+              <select id="gs-mode" style="padding:8px 10px; border:1px solid var(--rule-strong); border-radius:6px; background:var(--surface); color:var(--ink);">
+                <option value="all">Dividir com todos</option>
+                <option value="select">Selecionar pessoas</option>
+              </select>
+              <button type="submit" class="btn-add" style="padding:8px 14px;">+ Dividir</button>
+            </div>
+            <div id="gs-members-pick" style="display:none; gap:8px; flex-wrap:wrap; font-size:0.82rem;"></div>
+          </form>
+          <ul id="gr-split-list"></ul>
+        </div>
+      </section>
     </div>
   </main>
 
@@ -827,8 +868,10 @@
     </form>
   </div>
 
-  <!-- AUTH OVERLAY -->
-  <div class="modal-backdrop open" id="auth-overlay">
+  </div><!-- /#app-shell -->
+
+  <!-- STANDALONE AUTH SCREEN (ISOLATED — NOTHING RENDERED BEHIND) -->
+  <main id="auth-overlay" style="min-height:100vh; display:grid; place-items:center; padding:24px; background:var(--paper);">
     <form class="modal-card" id="auth-form" novalidate>
       <div>
         <div style="font-family:'JetBrains Mono',monospace; font-size:0.72rem; color:var(--ink-3); text-transform:uppercase; letter-spacing:0.06em; margin-bottom:4px;">TravelDo</div>
@@ -864,7 +907,7 @@
         <button type="button" id="auth-toggle" class="btn-subtle" style="width:100%; padding:9px;">Não tem conta? Cadastrar</button>
       </div>
     </form>
-  </div>
+  </main>
 
   <div class="toast" id="toast"></div>
   <div id="update-banner" style="display:none; position:fixed; bottom:16px; right:16px; background:var(--ink); color:var(--paper); padding:12px 16px; border-radius:10px; z-index:350; gap:10px; align-items:center; box-shadow:0 10px 28px rgba(0,0,0,0.25); flex-wrap:wrap;">
@@ -1500,16 +1543,17 @@
         }
       }
       localStorage.setItem(SESSION_KEY, user);
-      document.getElementById("auth-overlay").classList.remove("open");
-      document.body.style.overflow = "";
+      document.getElementById("auth-overlay").style.display = "none";
+      document.getElementById("app-shell").style.display = "block";
       db = await loadDB();
+      await loadGroups();
       showHome();
     });
 
     document.getElementById("logout-btn").addEventListener("click", () => {
       localStorage.removeItem(SESSION_KEY);
-      document.getElementById("auth-overlay").classList.add("open");
-      document.body.style.overflow = "hidden";
+      document.getElementById("app-shell").style.display = "none";
+      document.getElementById("auth-overlay").style.display = "grid";
       document.getElementById("auth-pass").value = "";
     });
 
@@ -1677,11 +1721,24 @@
         }
         const li = document.createElement("li");
         li.className = "row";
+        const govBtn = (isResp && m.user !== me)
+          ? `<button type="button" class="btn-subtle gov-btn" data-user="${m.user}" style="padding:3px 7px; font-size:0.7rem;">${m.role === "Responsável" ? "- Resp" : "+ Resp"}</button>`
+          : "";
         li.innerHTML = `
           <span style="width:8px; height:8px; border-radius:50%; background:${outside ? "var(--danger)" : (hasLoc ? "var(--done)" : "var(--ink-3)")}; flex-shrink:0;"></span>
           <span class="row-label"><strong>${m.user}</strong> <span style="color:var(--ink-3); font-size:0.78rem;">(${m.role})</span></span>
+          ${govBtn}
           <span class="group-count" style="color:${outside ? "var(--danger)" : "var(--ink-2)"};">${outside ? "FORA!" : (hasLoc ? "GPS OK" : "Offline")}</span>
         `;
+        const gb = li.querySelector(".gov-btn");
+        if (gb) {
+          gb.addEventListener("click", async () => {
+            m.role = m.role === "Responsável" ? "Participante" : "Responsável";
+            await saveGroups();
+            renderGroupRoom();
+            showToast(`${m.user} agora é ${m.role}.`);
+          });
+        }
         memUl.appendChild(li);
       }
 
@@ -1702,6 +1759,47 @@
         log.appendChild(d);
       }
       log.scrollTop = log.scrollHeight;
+
+      // Splitwise Expenses
+      if (!Array.isArray(g.splits)) g.splits = [];
+      const pickBox = document.getElementById("gs-members-pick");
+      pickBox.innerHTML = g.members.map(m =>
+        `<label style="display:inline-flex; align-items:center; gap:5px; padding:4px 8px; border:1px solid var(--rule); border-radius:6px; cursor:pointer;"><input type="checkbox" value="${m.user}" checked /> ${m.user}</label>`
+      ).join("");
+
+      const totalSplit = g.splits.reduce((a, s) => a + Number(s.val || 0), 0);
+      document.getElementById("gr-split-total").textContent = fmtBRL(totalSplit);
+
+      const sUl = document.getElementById("gr-split-list");
+      sUl.innerHTML = "";
+      for (const sp of g.splits) {
+        const share = sp.participants.length ? sp.val / sp.participants.length : sp.val;
+        const li = document.createElement("li");
+        li.className = "row";
+        li.style.cssText = "flex-direction:column; align-items:stretch; gap:8px; padding:10px 4px;";
+        const badges = sp.participants.map(p => {
+          const paid = (sp.paidBy || []).includes(p);
+          return `<button type="button" class="btn-subtle split-pay-btn" data-sid="${sp.id}" data-user="${p}" style="padding:3px 8px; font-size:0.72rem; border-color:${paid ? "var(--done)" : "var(--accent)"}; color:${paid ? "var(--done)" : "var(--accent)"};">${p}: ${paid ? "Pago" : "Deve " + fmtBRL(share)}</button>`;
+        }).join("");
+        li.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+            <span><strong>${sp.desc}</strong> <span style="color:var(--ink-3); font-size:0.78rem;">(pago por ${sp.payer})</span></span>
+            <strong style="font-family:'JetBrains Mono',monospace; font-size:0.84rem;">${fmtBRL(sp.val)} • ${fmtBRL(share)}/p</strong>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">${badges}</div>
+        `;
+        li.querySelectorAll(".split-pay-btn").forEach(btn => {
+          btn.addEventListener("click", async () => {
+            if (!Array.isArray(sp.paidBy)) sp.paidBy = [];
+            const u = btn.dataset.user;
+            if (sp.paidBy.includes(u)) sp.paidBy = sp.paidBy.filter(x => x !== u);
+            else sp.paidBy.push(u);
+            await saveGroups();
+            renderGroupRoom();
+          });
+        });
+        sUl.appendChild(li);
+      }
     }
 
     // Password eye toggle + Forgot password
@@ -1717,7 +1815,43 @@
     });
 
     // PWA Service Worker + Version Polling
-    const CURRENT_VERSION = "5.0.0";
+    const CURRENT_VERSION = "5.1.0";
+
+    // Dark Mode
+    function applyTheme(t) {
+      document.documentElement.setAttribute("data-theme", t);
+      localStorage.setItem("traveldo_theme", t);
+    }
+    applyTheme(localStorage.getItem("traveldo_theme") || "light");
+    document.getElementById("theme-toggle").addEventListener("click", () => {
+      const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      applyTheme(next);
+    });
+
+    // Splitwise form
+    document.getElementById("gs-mode").addEventListener("change", (e) => {
+      document.getElementById("gs-members-pick").style.display = e.target.value === "select" ? "flex" : "none";
+    });
+    document.getElementById("gr-split-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const g = activeGroup();
+      if (!g) return;
+      const desc = document.getElementById("gs-desc").value.trim();
+      const val = parseFloat(document.getElementById("gs-val").value);
+      const mode = document.getElementById("gs-mode").value;
+      if (!desc || isNaN(val) || val <= 0) return;
+      const participants = mode === "all"
+        ? g.members.map(m => m.user)
+        : [...document.querySelectorAll("#gs-members-pick input:checked")].map(i => i.value);
+      if (!participants.length) return showToast("Selecione ao menos 1 pessoa.");
+      if (!Array.isArray(g.splits)) g.splits = [];
+      g.splits.unshift({ id: "sp_" + Date.now(), desc, val, payer: currentUser(), participants, paidBy: [currentUser()] });
+      document.getElementById("gs-desc").value = "";
+      document.getElementById("gs-val").value = "";
+      await saveGroups();
+      renderGroupRoom();
+      showToast("Gasto dividido com sucesso!");
+    });
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("./sw.js").catch(() => {});
     }
@@ -1850,13 +1984,14 @@
 
     (async () => {
       if (localStorage.getItem(SESSION_KEY)) {
-        document.getElementById("auth-overlay").classList.remove("open");
-        document.body.style.overflow = "";
+        document.getElementById("auth-overlay").style.display = "none";
+        document.getElementById("app-shell").style.display = "block";
         db = await loadDB();
         await loadGroups();
         showHome();
       } else {
-        document.body.style.overflow = "hidden";
+        document.getElementById("app-shell").style.display = "none";
+        document.getElementById("auth-overlay").style.display = "grid";
       }
     })();
   </script>
