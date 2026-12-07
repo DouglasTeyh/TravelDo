@@ -337,6 +337,31 @@
     .v-btn.ok { background: var(--done); border-color: var(--done); }
     .v-btn.stop { background: transparent; color: #fca5a5; border-color: rgba(252,165,165,0.35); }
 
+    /* Page Switcher */
+    .page-nav {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--rule);
+      padding-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .page-tab {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--ink-2);
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .page-tab:hover { background: var(--surface); color: var(--ink); }
+    .page-tab.active { background: var(--ink); color: var(--paper); }
+    .view-pane { display: none; }
+    .view-pane.active { display: block; }
+
     /* Navigation Tabs */
     .tabs {
       display: flex;
@@ -660,76 +685,82 @@
       </div>
     </section>
 
-    <section class="map-card">
-      <div class="map-head">
-        <span id="map-label">Rota: Origem → Destino</span>
-        <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
-          <input id="f-waypoints" type="text" placeholder="Paradas (ex: João Pessoa; Natal; Mossoró)" style="border:1px solid var(--rule-strong); background:var(--surface); padding:4px 8px; border-radius:5px; font-size:0.76rem; min-width:210px;" />
-          <button type="button" class="btn-mini" id="update-map">Traçar Rota</button>
-        </div>
-      </div>
-      <div id="map"></div>
-    </section>
-
-    <section class="group" id="budget-panel">
-      <div class="group-head">
-        <h2 class="group-title">Orçamento — TravelDo</h2>
-        <span class="group-count" id="budget-pct">0%</span>
-      </div>
-      <div style="padding:14px 16px; display:flex; flex-direction:column; gap:12px;">
-        <div class="trip-grid" style="margin-top:0;">
-          <div class="trip-field">
-            <label for="b-total">Orçamento Total (R$)</label>
-            <input id="b-total" type="number" min="0" step="10" placeholder="0" value="0" />
-          </div>
-          <div class="trip-field">
-            <label>Comprometido</label>
-            <div id="b-spent" style="font-weight:700; font-size:0.9rem; color:var(--accent);">R$ 0,00</div>
-          </div>
-          <div class="trip-field">
-            <label>Disponível</label>
-            <div id="b-left" style="font-weight:700; font-size:0.9rem; color:var(--done);">R$ 0,00</div>
-          </div>
-          <div class="trip-field">
-            <label>Despesas</label>
-            <div id="b-count" style="font-weight:700; font-size:0.9rem;">0 itens</div>
-          </div>
-        </div>
-        <div class="track"><div class="fill" id="budget-fill"></div></div>
-        <form id="budget-form" class="add-bar" style="margin-bottom:0; padding:8px; background:var(--paper);">
-          <input id="b-desc" type="text" placeholder="Ex: Hotel 3 diárias" required />
-          <select id="b-cat" aria-label="Categoria de gasto">
-            <option value="Hospedagem">Hospedagem</option>
-            <option value="Transporte">Transporte</option>
-            <option value="Alimentação">Alimentação</option>
-            <option value="Passeios">Passeios</option>
-            <option value="Outros">Outros</option>
-          </select>
-          <input id="b-val" type="number" min="0" step="0.01" placeholder="R$" required style="width:96px;" />
-          <button type="submit" class="btn-add">+ Gasto</button>
-        </form>
-        <ul id="budget-list"></ul>
-      </div>
-    </section>
-
-    <nav class="tabs" id="tabs" aria-label="Filtros">
-      <button class="tab active" data-filter="all">Tudo</button>
-      <button class="tab" data-filter="mao">Bolsa de Mão</button>
-      <button class="tab" data-filter="apres">Apresentação</button>
-      <button class="tab" data-filter="mala">Mala</button>
+    <nav class="page-nav" id="page-nav" aria-label="Páginas">
+      <button type="button" class="page-tab active" data-page="checklist">Checklist</button>
+      <button type="button" class="page-tab" data-page="budget">Orçamento</button>
+      <button type="button" class="page-tab" data-page="map">Mapa & Rota</button>
     </nav>
 
-    <form class="add-bar" id="add-form">
-      <input type="text" id="new-item" placeholder="Adicionar item... (clique em qualquer texto para editar)" required />
-      <select id="new-cat" aria-label="Categoria">
-        <option value="mao">Bolsa de Mão</option>
-        <option value="apres">Apresentação</option>
-        <option value="mala">Mala</option>
-      </select>
-      <button type="submit" class="btn-add">+ Adicionar</button>
-    </form>
+    <div class="view-pane" id="pane-map">
+      <section class="map-card">
+        <div class="map-head">
+          <span id="map-label">Rota: Origem → Destino</span>
+          <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+            <input id="f-waypoints" type="text" placeholder="Paradas (ex: João Pessoa; Natal; Mossoró)" style="border:1px solid var(--rule-strong); background:var(--surface); padding:4px 8px; border-radius:5px; font-size:0.76rem; min-width:210px;" />
+            <button type="button" class="btn-mini" id="update-map">Traçar Rota</button>
+          </div>
+        </div>
+        <div id="map" style="height:340px;"></div>
+      </section>
+    </div>
 
-    <main id="lists"></main>
+    <div class="view-pane" id="pane-budget">
+      <section class="group" id="budget-panel">
+        <div class="group-head">
+          <h2 class="group-title">Orçamento — TravelDo</h2>
+          <span class="group-count" id="budget-pct">0%</span>
+        </div>
+        <div style="padding:14px 16px; display:flex; flex-direction:column; gap:12px;">
+          <div class="trip-grid" style="margin-top:0;">
+            <div class="trip-field">
+              <label for="b-total">Orçamento Total (R$)</label>
+              <input id="b-total" type="number" min="0" step="10" placeholder="0" value="0" />
+            </div>
+            <div class="trip-field">
+              <label>Comprometido</label>
+              <div id="b-spent" style="font-weight:700; font-size:0.9rem; color:var(--accent);">R$ 0,00</div>
+            </div>
+            <div class="trip-field">
+              <label>Disponível</label>
+              <div id="b-left" style="font-weight:700; font-size:0.9rem; color:var(--done);">R$ 0,00</div>
+            </div>
+            <div class="trip-field">
+              <label>Despesas</label>
+              <div id="b-count" style="font-weight:700; font-size:0.9rem;">0 itens</div>
+            </div>
+          </div>
+          <div class="track"><div class="fill" id="budget-fill"></div></div>
+          <form id="budget-form" class="add-bar" style="margin-bottom:0; padding:8px; background:var(--paper);">
+            <input id="b-desc" type="text" placeholder="Ex: Hotel 3 diárias" required />
+            <select id="b-cat" aria-label="Categoria de gasto">
+              <option value="Hospedagem">Hospedagem</option>
+              <option value="Transporte">Transporte</option>
+              <option value="Alimentação">Alimentação</option>
+              <option value="Passeios">Passeios</option>
+              <option value="Outros">Outros</option>
+            </select>
+            <input id="b-val" type="number" min="0" step="0.01" placeholder="R$" required style="width:96px;" />
+            <button type="submit" class="btn-add">+ Gasto</button>
+          </form>
+          <ul id="budget-list"></ul>
+        </div>
+      </section>
+    </div>
+
+    <div class="view-pane active" id="pane-checklist">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:14px;">
+        <nav class="tabs" id="tabs" aria-label="Filtros" style="margin-bottom:0;"></nav>
+        <button type="button" class="btn-mini" id="add-cat-btn">+ Nova Categoria</button>
+      </div>
+
+      <form class="add-bar" id="add-form">
+        <input type="text" id="new-item" placeholder="Adicionar item... (clique em qualquer texto para editar)" required />
+        <select id="new-cat" aria-label="Categoria"></select>
+        <button type="submit" class="btn-add">+ Adicionar</button>
+      </form>
+
+      <main id="lists"></main>
+    </div>
 
     <footer class="footer">
       <div class="footer-group">
@@ -967,12 +998,29 @@
       lastPct = pct;
     }
 
+    function syncCategoryControls() {
+      const tabsEl = document.getElementById("tabs");
+      const selEl = document.getElementById("new-cat");
+      const prevSel = selEl.value;
+      tabsEl.innerHTML = `<button class="tab ${currentFilter === "all" ? "active" : ""}" data-filter="all">Tudo</button>`;
+      selEl.innerHTML = "";
+      for (const [k, label] of Object.entries(state.categories)) {
+        tabsEl.innerHTML += `<button class="tab ${currentFilter === k ? "active" : ""}" data-filter="${k}">${label}</button>`;
+        const opt = document.createElement("option");
+        opt.value = k;
+        opt.textContent = label;
+        selEl.appendChild(opt);
+      }
+      if (prevSel && state.categories[prevSel]) selEl.value = prevSel;
+    }
+
     function render(animate = false) {
+      syncCategoryControls();
       const container = document.getElementById("lists");
       container.innerHTML = "";
       updateProgress();
 
-      const cats = currentFilter === "all" ? Object.keys(state.categories) : [currentFilter];
+      const cats = currentFilter === "all" ? Object.keys(state.categories) : [currentFilter].filter(k => state.categories[k]);
 
       for (const catKey of cats) {
         const catItems = state.items.filter(i => i.cat === catKey);
@@ -991,14 +1039,31 @@
         h2.textContent = state.categories[catKey];
         h2.addEventListener("blur", () => {
           const v = h2.textContent.trim();
-          if (v) { state.categories[catKey] = v; persistState(); }
+          if (v) { state.categories[catKey] = v; persistState(); syncCategoryControls(); }
         });
+
+        const rightBox = document.createElement("div");
+        rightBox.style.cssText = "display:flex; align-items:center; gap:6px; flex-shrink:0;";
 
         const count = document.createElement("span");
         count.className = "group-count";
         count.textContent = `${catDone}/${catItems.length}`;
 
-        head.append(h2, count);
+        const delCat = document.createElement("button");
+        delCat.type = "button";
+        delCat.className = "del";
+        delCat.title = "Remover categoria";
+        delCat.textContent = "✕";
+        delCat.addEventListener("click", () => {
+          delete state.categories[catKey];
+          state.items = state.items.filter(i => i.cat !== catKey);
+          if (currentFilter === catKey) currentFilter = "all";
+          persistState();
+          render(true);
+        });
+
+        rightBox.append(count, delCat);
+        head.append(h2, rightBox);
         sec.appendChild(head);
 
         const ul = document.createElement("ul");
@@ -1361,6 +1426,29 @@
     } else {
       document.body.style.overflow = "hidden";
     }
+
+    // Page switcher (Checklist / Orçamento / Mapa)
+    document.getElementById("page-nav").addEventListener("click", (e) => {
+      const btn = e.target.closest(".page-tab");
+      if (!btn) return;
+      const page = btn.dataset.page;
+      document.querySelectorAll(".page-tab").forEach(t => t.classList.toggle("active", t.dataset.page === page));
+      document.querySelectorAll(".view-pane").forEach(p => p.classList.toggle("active", p.id === `pane-${page}`));
+      if (page === "map" && map) {
+        setTimeout(() => { map.invalidateSize(); drawRoute(); }, 80);
+      }
+    });
+
+    // Add Category
+    document.getElementById("add-cat-btn").addEventListener("click", () => {
+      const name = prompt("Nome da nova categoria:");
+      if (!name || !name.trim()) return;
+      const key = "cat_" + Date.now();
+      state.categories[key] = name.trim();
+      persistState();
+      render(true);
+      showToast(`Categoria "${name.trim()}" criada.`);
+    });
 
     document.getElementById("tabs").addEventListener("click", (e) => {
       const btn = e.target.closest(".tab");
