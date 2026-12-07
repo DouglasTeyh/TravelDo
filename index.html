@@ -3,7 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TravelDo</title>
+  <title>TravelDo v5.0.0</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <meta name="theme-color" content="#18181b" />
+  <script src="./firebase-config.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -521,12 +525,8 @@
       <div class="nav-left">
         <button type="button" class="nav-back" id="nav-back">← Voltar</button>
         <span class="brand" id="nav-brand">TravelDo</span>
+        <span class="mod-pill" id="app-version" style="font-size:0.66rem;">v5.0.0</span>
       </div>
-
-      <nav class="nav-center visible" id="nav-home-tabs" aria-label="Principal">
-        <button type="button" class="nav-tab active" id="home-tab-lists">Minhas Listas</button>
-        <button type="button" class="nav-tab" id="home-tab-groups">Grupos de Viagem</button>
-      </nav>
 
       <nav class="nav-center" id="nav-pages" aria-label="Módulos">
         <button type="button" class="nav-tab active" data-page="checklist" id="tab-checklist">Checklist</button>
@@ -543,24 +543,36 @@
     </div>
   </header>
 
-  <!-- HOME DASHBOARD -->
+  <!-- HOME DASHBOARD (SINGLE PAGE: LISTAS + GRUPOS + TUTORIAL) -->
   <main class="wrap" id="screen-home">
-    <div id="home-lists-view">
+    <details class="group" style="margin-bottom:22px;">
+      <summary class="group-head" style="cursor:pointer; list-style:none;">
+        <span class="group-title">Como usar o TravelDo (Tutorial rápido)</span>
+        <span class="group-count">Abrir</span>
+      </summary>
+      <div style="padding:12px 16px; font-size:0.86rem; color:var(--ink-2); display:flex; flex-direction:column; gap:6px;">
+        <div><strong>1. Listas Modulares:</strong> Crie uma lista e escolha quais módulos ativar (Checklist, Voz, Orçamento, Mapa, Notificações).</div>
+        <div><strong>2. Grupos de Viagem:</strong> Crie um grupo (gera código de 6 dígitos) e defina o horário de início/fim do GPS para privacidade.</div>
+        <div><strong>3. Sincronização Multi-dispositivo:</strong> Configure <code>firebase-config.js</code> para sincronizar login, listas e GPS em tempo real entre PC e celular.</div>
+      </div>
+    </details>
+
+    <section id="home-lists-view" style="margin-bottom:34px;">
       <div class="dash-head">
         <div>
           <h1>Minhas Listas</h1>
-          <p>Crie listas modulares e ative apenas os recursos que precisar.</p>
+          <p>Listas modulares com checklist, voz, orçamento e mapa.</p>
         </div>
         <button type="button" class="btn-add" id="open-create-modal">+ Nova Lista</button>
       </div>
       <div id="dash-grid" class="dash-grid"></div>
-    </div>
+    </section>
 
-    <div id="home-groups-view" style="display:none;">
+    <section id="home-groups-view">
       <div class="dash-head">
         <div>
           <h1>Grupos de Viagem</h1>
-          <p>Acompanhamento em tempo real (GPS + mapa + chat) para excursões e turmas.</p>
+          <p>Rastreamento global (GPS agendado + mapa + chat + alertas) para excursões.</p>
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
           <button type="button" class="btn-subtle" id="open-join-group">Entrar com Código</button>
@@ -568,7 +580,7 @@
         </div>
       </div>
       <div id="groups-grid" class="dash-grid"></div>
-    </div>
+    </section>
   </main>
 
   <!-- GROUP ROOM SCREEN -->
@@ -831,24 +843,35 @@
           <input id="auth-email" type="email" placeholder=" " autocomplete="email" />
           <label for="auth-email">E-mail</label>
         </div>
+        <div class="fl-group" id="wrap-avatar" style="display:none;">
+          <label style="position:static; transform:none; font-size:0.74rem; display:block; margin-bottom:4px; color:var(--ink-2);">Foto de perfil (opcional)</label>
+          <input id="auth-avatar" type="file" accept="image/*" style="padding:8px; font-size:0.82rem;" />
+        </div>
         <div class="fl-group">
           <input id="auth-user" type="text" placeholder=" " autocomplete="username" required />
           <label for="auth-user">Usuário</label>
         </div>
         <div class="fl-group">
-          <input id="auth-pass" type="password" placeholder=" " autocomplete="current-password" required />
+          <input id="auth-pass" type="password" placeholder=" " autocomplete="current-password" required style="padding-right:42px;" />
           <label for="auth-pass">Senha</label>
+          <button type="button" id="toggle-pass" aria-label="Mostrar senha" style="position:absolute; right:10px; top:50%; transform:translateY(-50%); background:none; border:none; cursor:pointer; color:var(--ink-2); font-size:0.85rem;">👁</button>
         </div>
       </div>
       <div id="auth-err" role="alert" style="min-height:20px; color:var(--danger); font-size:0.82rem; font-weight:500;"></div>
       <div style="display:flex; flex-direction:column; gap:8px;">
         <button type="submit" class="btn-add" id="auth-submit" style="width:100%; padding:11px;">Entrar</button>
+        <button type="button" id="forgot-pass" class="btn-subtle" style="width:100%; padding:8px; border:none; color:var(--ink-2);">Esqueci minha senha</button>
         <button type="button" id="auth-toggle" class="btn-subtle" style="width:100%; padding:9px;">Não tem conta? Cadastrar</button>
       </div>
     </form>
   </div>
 
   <div class="toast" id="toast"></div>
+  <div id="update-banner" style="display:none; position:fixed; bottom:16px; right:16px; background:var(--ink); color:var(--paper); padding:12px 16px; border-radius:10px; z-index:350; gap:10px; align-items:center; box-shadow:0 10px 28px rgba(0,0,0,0.25); flex-wrap:wrap;">
+    <span style="font-size:0.84rem; font-weight:600;">Nova versão do TravelDo disponível!</span>
+    <button type="button" id="btn-reload-app" class="btn-add" style="padding:6px 12px; font-size:0.78rem;">Atualizar</button>
+    <button type="button" id="btn-dismiss-update" class="v-btn stop" style="padding:5px 10px; font-size:0.78rem;">Dispensar</button>
+  </div>
 
   <script>
     const DB_KEY = "traveldo_db_v4";
@@ -916,7 +939,6 @@
       document.getElementById("screen-workspace").style.display = "none";
       document.getElementById("screen-group-room").style.display = "none";
       document.getElementById("nav-back").style.display = "none";
-      document.getElementById("nav-home-tabs").classList.add("visible");
       document.getElementById("nav-pages").classList.remove("visible");
       ["nav-voice", "nav-notify", "nav-print"].forEach(id => document.getElementById(id).style.display = "none");
       renderDashboard();
@@ -976,7 +998,6 @@
       document.getElementById("screen-group-room").style.display = "none";
       document.getElementById("screen-workspace").style.display = "block";
       document.getElementById("nav-back").style.display = "inline-block";
-      document.getElementById("nav-home-tabs").classList.remove("visible");
       document.getElementById("nav-pages").classList.add("visible");
       document.getElementById("nav-print").style.display = "inline-block";
 
@@ -1583,7 +1604,6 @@
       document.getElementById("screen-workspace").style.display = "none";
       document.getElementById("screen-group-room").style.display = "block";
       document.getElementById("nav-back").style.display = "inline-block";
-      document.getElementById("nav-home-tabs").classList.remove("visible");
       document.getElementById("nav-pages").classList.remove("visible");
 
       if (!groupMap) {
@@ -1669,7 +1689,7 @@
       if (groupMap && pts.length) {
         groupMap.fitBounds(pts, { padding: [36, 36], maxZoom: 16 });
       } else if (groupMap) {
-        groupMap.setView([-3.7172, -38.5433], 12);
+        groupMap.setView([0, 0], 2);
       }
 
       // Chat
@@ -1684,20 +1704,35 @@
       log.scrollTop = log.scrollHeight;
     }
 
-    // Home tabs switch
-    document.getElementById("home-tab-lists").addEventListener("click", () => {
-      document.getElementById("home-tab-lists").classList.add("active");
-      document.getElementById("home-tab-groups").classList.remove("active");
-      document.getElementById("home-lists-view").style.display = "block";
-      document.getElementById("home-groups-view").style.display = "none";
+    // Password eye toggle + Forgot password
+    document.getElementById("toggle-pass").addEventListener("click", () => {
+      const p = document.getElementById("auth-pass");
+      p.type = p.type === "password" ? "text" : "password";
     });
-    document.getElementById("home-tab-groups").addEventListener("click", async () => {
-      document.getElementById("home-tab-groups").classList.add("active");
-      document.getElementById("home-tab-lists").classList.remove("active");
-      document.getElementById("home-lists-view").style.display = "none";
-      document.getElementById("home-groups-view").style.display = "block";
-      await loadGroups();
-      renderGroupsList();
+
+    document.getElementById("forgot-pass").addEventListener("click", () => {
+      const email = prompt("Informe seu e-mail cadastrado para recuperar a senha:");
+      if (!email) return;
+      showToast(`Código de recuperação enviado para ${email} (configure Firebase para envio real).`);
+    });
+
+    // PWA Service Worker + Version Polling
+    const CURRENT_VERSION = "5.0.0";
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
+    setInterval(async () => {
+      try {
+        const res = await fetch(`./version.json?t=${Date.now()}`, { cache: "no-store" });
+        const data = await res.json();
+        if (data.version && data.version !== CURRENT_VERSION) {
+          document.getElementById("update-banner").style.display = "flex";
+        }
+      } catch {}
+    }, 30000);
+    document.getElementById("btn-reload-app").addEventListener("click", () => window.location.reload(true));
+    document.getElementById("btn-dismiss-update").addEventListener("click", () => {
+      document.getElementById("update-banner").style.display = "none";
     });
 
     // Create & Join group modals
