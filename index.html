@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Packing Manifest — White Label</title>
+  <title>TravelDo — Planejador de Viagem</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -62,10 +62,60 @@
 
     /* Editorial Masthead */
     .masthead {
-      border-top: 3px solid var(--ink);
       border-bottom: 1px solid var(--rule-strong);
-      padding: 18px 0 20px;
+      padding: 8px 0 20px;
       margin-bottom: 18px;
+    }
+
+    /* Floating Label Fields (Auth) */
+    .fl-group {
+      position: relative;
+      width: 100%;
+    }
+    .fl-group input {
+      width: 100%;
+      padding: 18px 14px 8px;
+      border: 1px solid var(--rule-strong);
+      background: var(--paper);
+      color: var(--ink);
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.94rem;
+      outline: none;
+      transition: border-color 0.18s, background 0.18s, box-shadow 0.18s;
+    }
+    .fl-group input:focus {
+      border-color: var(--ink);
+      background: var(--surface);
+      box-shadow: 0 0 0 3px rgba(24, 24, 27, 0.08);
+    }
+    .fl-group input.invalid {
+      border-color: var(--danger);
+      background: #fef2f2;
+    }
+    .fl-group label {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 0.92rem;
+      color: var(--ink-3);
+      pointer-events: none;
+      transition: top 0.16s ease, font-size 0.16s ease, color 0.16s ease;
+    }
+    .fl-group input:focus + label,
+    .fl-group input:not(:placeholder-shown) + label {
+      top: 9px;
+      transform: none;
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--ink-2);
+    }
+    .fl-group input.invalid:focus + label,
+    .fl-group input.invalid:not(:placeholder-shown) + label {
+      color: var(--danger);
     }
 
     .meta-top {
@@ -621,6 +671,47 @@
       <div id="map"></div>
     </section>
 
+    <section class="group" id="budget-panel">
+      <div class="group-head">
+        <h2 class="group-title">Orçamento — TravelDo</h2>
+        <span class="group-count" id="budget-pct">0%</span>
+      </div>
+      <div style="padding:14px 16px; display:flex; flex-direction:column; gap:12px;">
+        <div class="trip-grid" style="margin-top:0;">
+          <div class="trip-field">
+            <label for="b-total">Orçamento Total (R$)</label>
+            <input id="b-total" type="number" min="0" step="10" placeholder="0" value="0" />
+          </div>
+          <div class="trip-field">
+            <label>Comprometido</label>
+            <div id="b-spent" style="font-weight:700; font-size:0.9rem; color:var(--accent);">R$ 0,00</div>
+          </div>
+          <div class="trip-field">
+            <label>Disponível</label>
+            <div id="b-left" style="font-weight:700; font-size:0.9rem; color:var(--done);">R$ 0,00</div>
+          </div>
+          <div class="trip-field">
+            <label>Despesas</label>
+            <div id="b-count" style="font-weight:700; font-size:0.9rem;">0 itens</div>
+          </div>
+        </div>
+        <div class="track"><div class="fill" id="budget-fill"></div></div>
+        <form id="budget-form" class="add-bar" style="margin-bottom:0; padding:8px; background:var(--paper);">
+          <input id="b-desc" type="text" placeholder="Ex: Hotel 3 diárias" required />
+          <select id="b-cat" aria-label="Categoria de gasto">
+            <option value="Hospedagem">Hospedagem</option>
+            <option value="Transporte">Transporte</option>
+            <option value="Alimentação">Alimentação</option>
+            <option value="Passeios">Passeios</option>
+            <option value="Outros">Outros</option>
+          </select>
+          <input id="b-val" type="number" min="0" step="0.01" placeholder="R$" required style="width:96px;" />
+          <button type="submit" class="btn-add">+ Gasto</button>
+        </form>
+        <ul id="budget-list"></ul>
+      </div>
+    </section>
+
     <nav class="tabs" id="tabs" aria-label="Filtros">
       <button class="tab active" data-filter="all">Tudo</button>
       <button class="tab" data-filter="mao">Bolsa de Mão</button>
@@ -653,19 +744,35 @@
 
   <div class="toast" id="toast"></div>
 
-  <div id="auth-overlay" style="display:grid; position:fixed; inset:0; background:var(--paper); z-index:200; place-items:center; padding:20px;">
-    <form id="auth-form" style="background:var(--surface); border:1px solid var(--rule-strong); border-top:3px solid var(--ink); border-radius:10px; padding:28px 24px; max-width:380px; width:100%; display:flex; flex-direction:column; gap:14px;">
-      <div style="font-family:'JetBrains Mono',monospace; font-size:0.72rem; color:var(--ink-2); text-transform:uppercase; letter-spacing:0.06em;">Packing Manifest • Acesso</div>
-      <h2 id="auth-heading" style="font-size:1.35rem; letter-spacing:-0.02em;">Entrar</h2>
-      <div style="display:flex; flex-direction:column; gap:8px;">
-        <input id="auth-name" type="text" placeholder="Nome completo" style="display:none; padding:10px 12px; border:1px solid var(--rule-strong); background:var(--paper); border-radius:6px; font-size:0.92rem;" />
-        <input id="auth-email" type="email" placeholder="E-mail" style="display:none; padding:10px 12px; border:1px solid var(--rule-strong); background:var(--paper); border-radius:6px; font-size:0.92rem;" />
-        <input id="auth-user" type="text" placeholder="Usuário" required style="padding:10px 12px; border:1px solid var(--rule-strong); background:var(--paper); border-radius:6px; font-size:0.92rem;" />
-        <input id="auth-pass" type="password" placeholder="Senha" required style="padding:10px 12px; border:1px solid var(--rule-strong); background:var(--paper); border-radius:6px; font-size:0.92rem;" />
+  <div id="auth-overlay" style="display:grid; position:fixed; inset:0; background:var(--paper); z-index:200; place-items:center; padding:24px;">
+    <form id="auth-form" novalidate style="background:var(--surface); border:1px solid var(--rule); border-radius:12px; padding:32px 28px; max-width:400px; width:100%; display:flex; flex-direction:column; gap:18px; box-shadow:0 8px 28px rgba(24,24,27,0.06);">
+      <div>
+        <div style="font-family:'JetBrains Mono',monospace; font-size:0.72rem; color:var(--ink-3); text-transform:uppercase; letter-spacing:0.06em; margin-bottom:4px;">TravelDo</div>
+        <h2 id="auth-heading" style="font-size:1.4rem; letter-spacing:-0.02em;">Entrar</h2>
       </div>
-      <button type="submit" class="btn-add" id="auth-submit" style="width:100%;">Entrar</button>
-      <div id="auth-err" style="color:var(--danger); font-size:0.82rem; display:none;"></div>
-      <button type="button" id="auth-toggle" class="btn-subtle" style="width:100%;">Não tem conta? Cadastrar</button>
+      <div style="display:flex; flex-direction:column; gap:14px;">
+        <div class="fl-group" id="wrap-name" style="display:none;">
+          <input id="auth-name" type="text" placeholder=" " autocomplete="name" />
+          <label for="auth-name">Nome completo</label>
+        </div>
+        <div class="fl-group" id="wrap-email" style="display:none;">
+          <input id="auth-email" type="email" placeholder=" " autocomplete="email" />
+          <label for="auth-email">E-mail</label>
+        </div>
+        <div class="fl-group">
+          <input id="auth-user" type="text" placeholder=" " autocomplete="username" required />
+          <label for="auth-user">Usuário</label>
+        </div>
+        <div class="fl-group">
+          <input id="auth-pass" type="password" placeholder=" " autocomplete="current-password" required />
+          <label for="auth-pass">Senha</label>
+        </div>
+      </div>
+      <div id="auth-err" role="alert" style="min-height:20px; color:var(--danger); font-size:0.82rem; font-weight:500;"></div>
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        <button type="submit" class="btn-add" id="auth-submit" style="width:100%; padding:12px;">Entrar</button>
+        <button type="button" id="auth-toggle" class="btn-subtle" style="width:100%; padding:10px;">Não tem conta? Cadastrar</button>
+      </div>
     </form>
   </div>
 
@@ -691,7 +798,11 @@
         apres: "Trabalho / Evento",
         mala: "Mala Principal"
       },
-      items: []
+      items: [],
+      budget: {
+        total: 0,
+        expenses: []
+      }
     };
 
     let state = structuredClone(DEFAULT_STATE);
@@ -715,7 +826,8 @@
       return {
         meta: { ...DEFAULT_STATE.meta, ...(raw.meta || {}) },
         categories: { ...DEFAULT_STATE.categories, ...(raw.categories || {}) },
-        items: Array.isArray(raw.items) ? raw.items : structuredClone(DEFAULT_STATE.items)
+        items: Array.isArray(raw.items) ? raw.items : structuredClone(DEFAULT_STATE.items),
+        budget: { total: raw.budget?.total || 0, expenses: Array.isArray(raw.budget?.expenses) ? raw.budget.expenses : [] }
       };
     }
 
@@ -1172,13 +1284,10 @@
       document.getElementById("auth-heading").textContent = isReg ? "Criar conta" : "Entrar";
       document.getElementById("auth-submit").textContent = isReg ? "Cadastrar" : "Entrar";
       document.getElementById("auth-toggle").textContent = isReg ? "Já tem conta? Entrar" : "Não tem conta? Cadastrar";
-      const nameEl = document.getElementById("auth-name");
-      const emailEl = document.getElementById("auth-email");
-      nameEl.style.display = isReg ? "block" : "none";
-      emailEl.style.display = isReg ? "block" : "none";
-      nameEl.required = isReg;
-      emailEl.required = isReg;
-      document.getElementById("auth-err").style.display = "none";
+      document.getElementById("wrap-name").style.display = isReg ? "block" : "none";
+      document.getElementById("wrap-email").style.display = isReg ? "block" : "none";
+      document.getElementById("auth-err").textContent = "";
+      document.querySelectorAll("#auth-form input").forEach(el => el.classList.remove("invalid"));
     }
 
     document.getElementById("auth-toggle").addEventListener("click", () => {
@@ -1188,17 +1297,32 @@
 
     document.getElementById("auth-form").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const user = document.getElementById("auth-user").value.trim().toLowerCase();
-      const pass = document.getElementById("auth-pass").value;
-      const name = document.getElementById("auth-name").value.trim();
-      const email = document.getElementById("auth-email").value.trim().toLowerCase();
+      const userEl = document.getElementById("auth-user");
+      const passEl = document.getElementById("auth-pass");
+      const nameEl = document.getElementById("auth-name");
+      const emailEl = document.getElementById("auth-email");
+      const user = userEl.value.trim().toLowerCase();
+      const pass = passEl.value;
+      const name = nameEl.value.trim();
+      const email = emailEl.value.trim().toLowerCase();
       const err = document.getElementById("auth-err");
       const users = getUsers();
 
+      [userEl, passEl, nameEl, emailEl].forEach(el => el.classList.remove("invalid"));
+      err.textContent = "";
+
       if (authMode === "register") {
+        if (!name || !email || !user || !pass) {
+          if (!name) nameEl.classList.add("invalid");
+          if (!email) emailEl.classList.add("invalid");
+          if (!user) userEl.classList.add("invalid");
+          if (!pass) passEl.classList.add("invalid");
+          err.textContent = "Preencha todos os campos.";
+          return;
+        }
         if (users[user]) {
+          userEl.classList.add("invalid");
           err.textContent = "Usuário já existe.";
-          err.style.display = "block";
           return;
         }
         users[user] = { name, email, pass: btoa(pass) };
@@ -1206,29 +1330,36 @@
       } else {
         const rec = users[user];
         const savedPass = typeof rec === "string" ? rec : rec?.pass;
-        if (!rec || savedPass !== btoa(pass)) {
+        if (!user || !pass || !rec || savedPass !== btoa(pass)) {
+          userEl.classList.add("invalid");
+          passEl.classList.add("invalid");
           err.textContent = "Usuário ou senha inválidos.";
-          err.style.display = "block";
           return;
         }
       }
 
       localStorage.setItem(SESSION_KEY, user);
       document.getElementById("auth-overlay").style.display = "none";
+      document.body.style.overflow = "";
       state = await loadState();
       syncMetaUI();
       drawRoute();
       render(true);
+      renderBudget();
     });
 
     document.getElementById("logout-btn").addEventListener("click", () => {
       localStorage.removeItem(SESSION_KEY);
       document.getElementById("auth-overlay").style.display = "grid";
+      document.body.style.overflow = "hidden";
       document.getElementById("auth-pass").value = "";
     });
 
     if (localStorage.getItem(SESSION_KEY)) {
       document.getElementById("auth-overlay").style.display = "none";
+      document.body.style.overflow = "";
+    } else {
+      document.body.style.overflow = "hidden";
     }
 
     document.getElementById("tabs").addEventListener("click", (e) => {
@@ -1283,11 +1414,70 @@
       showToast("Manifesto restaurado.");
     });
 
+    // Budget Panel (Orçamento)
+    const fmtBRL = (n) => Number(n || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+
+    function renderBudget() {
+      const b = state.budget || { total: 0, expenses: [] };
+      document.getElementById("b-total").value = b.total || "";
+      const spent = b.expenses.reduce((acc, e) => acc + Number(e.val || 0), 0);
+      const left = Number(b.total || 0) - spent;
+      const pct = b.total > 0 ? Math.min(100, Math.round((spent / b.total) * 100)) : 0;
+
+      document.getElementById("b-spent").textContent = fmtBRL(spent);
+      const leftEl = document.getElementById("b-left");
+      leftEl.textContent = fmtBRL(left);
+      leftEl.style.color = left < 0 ? "var(--danger)" : "var(--done)";
+      document.getElementById("b-count").textContent = `${b.expenses.length} ${b.expenses.length === 1 ? "item" : "itens"}`;
+      document.getElementById("budget-pct").textContent = `${pct}%`;
+      gsap.to("#budget-fill", { width: `${pct}%`, duration: 0.35, ease: "power2.out" });
+
+      const ul = document.getElementById("budget-list");
+      ul.innerHTML = "";
+      for (const exp of b.expenses) {
+        const li = document.createElement("li");
+        li.className = "row";
+        li.style.padding = "8px 4px";
+        li.innerHTML = `
+          <span class="group-count">${exp.cat}</span>
+          <span class="row-label">${exp.desc}</span>
+          <strong style="font-family:'JetBrains Mono',monospace; font-size:0.84rem;">${fmtBRL(exp.val)}</strong>
+          <button type="button" class="del" title="Remover">✕</button>
+        `;
+        li.querySelector(".del").addEventListener("click", () => {
+          state.budget.expenses = state.budget.expenses.filter(x => x.id !== exp.id);
+          persistState();
+          renderBudget();
+        });
+        ul.appendChild(li);
+      }
+    }
+
+    document.getElementById("b-total").addEventListener("change", (e) => {
+      state.budget.total = Math.max(0, parseFloat(e.target.value) || 0);
+      persistState();
+      renderBudget();
+    });
+
+    document.getElementById("budget-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const desc = document.getElementById("b-desc").value.trim();
+      const cat = document.getElementById("b-cat").value;
+      const val = parseFloat(document.getElementById("b-val").value);
+      if (!desc || isNaN(val) || val < 0) return;
+      state.budget.expenses.push({ id: "b_" + Date.now(), desc, cat, val });
+      document.getElementById("b-desc").value = "";
+      document.getElementById("b-val").value = "";
+      persistState();
+      renderBudget();
+    });
+
     (async () => {
       state = await loadState();
       syncMetaUI();
       initMap();
       render(false);
+      renderBudget();
       gsap.from(".masthead", { opacity: 0, y: -10, duration: 0.38, ease: "power2.out" });
       gsap.from(".map-card, .tabs, .add-bar", { opacity: 0, y: 10, duration: 0.32, stagger: 0.05, delay: 0.08, ease: "power2.out" });
     })();
