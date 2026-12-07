@@ -1,5 +1,5 @@
-const CACHE_NAME = "traveldo-v5.1.0";
-const ASSETS = ["./", "./index.html", "./manifest.json", "./version.json", "./icon.svg"];
+const CACHE_NAME = "traveldo-v6.0.0";
+const ASSETS = ["./", "./index.html", "./manifest.json", "./version.json", "./icon.svg", "./firebase-config.js"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(ASSETS)));

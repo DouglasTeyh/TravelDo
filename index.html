@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TravelDo v5.1.0</title>
+  <title>TravelDo v6.0.0</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
   <meta name="theme-color" content="#18181b" />
@@ -542,7 +542,7 @@
       <div class="nav-left">
         <button type="button" class="nav-back" id="nav-back">← Voltar</button>
         <span class="brand" id="nav-brand">TravelDo</span>
-        <span class="mod-pill" id="app-version" style="font-size:0.66rem;">v5.1.0</span>
+        <span class="mod-pill" id="app-version" style="font-size:0.66rem;">v6.0.0</span>
       </div>
 
       <nav class="nav-center" id="nav-pages" aria-label="Módulos">
@@ -615,8 +615,17 @@
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
           <button type="button" class="btn-add" id="gr-share-gps">● Ativar GPS Real</button>
           <button type="button" class="btn-subtle" id="gr-sim-gps">Simular GPS</button>
-          <button type="button" class="btn-subtle" id="gr-set-fence" style="display:none;">Definir Área Segura</button>
+          <button type="button" class="btn-subtle" id="gr-set-fence" style="display:none;">Área Segura</button>
+          <button type="button" class="btn-subtle" id="gr-broadcast" style="display:none;">📢 Avisar Grupo</button>
         </div>
+      </div>
+      <div id="gr-schedule-bar" style="display:none; margin-top:12px; gap:8px; align-items:center; flex-wrap:wrap; background:var(--surface); border:1px solid var(--rule); padding:10px 12px; border-radius:8px; font-size:0.8rem;">
+        <strong style="font-family:'JetBrains Mono',monospace; font-size:0.72rem; color:var(--ink-2);">JANELA GPS:</strong>
+        <input id="gr-start" type="datetime-local" style="padding:5px 8px; border:1px solid var(--rule-strong); border-radius:5px; background:var(--paper); color:var(--ink); font-size:0.78rem;" />
+        <span>até</span>
+        <input id="gr-end" type="datetime-local" style="padding:5px 8px; border:1px solid var(--rule-strong); border-radius:5px; background:var(--paper); color:var(--ink); font-size:0.78rem;" />
+        <button type="button" class="btn-subtle" id="gr-save-schedule" style="padding:5px 10px; font-size:0.76rem;">Salvar horário</button>
+        <span id="gr-sched-status" style="color:var(--done); font-weight:600;"></span>
       </div>
     </section>
 
@@ -645,7 +654,10 @@
         <section class="group" style="margin-bottom:0; display:flex; flex-direction:column;">
           <div class="group-head">
             <h2 class="group-title">Bate-papo do Grupo</h2>
-            <span class="group-count" id="gr-chat-count">0</span>
+            <div style="display:flex; align-items:center; gap:6px;">
+              <button type="button" class="btn-subtle" id="gr-clear-chat" style="display:none; padding:2px 8px; font-size:0.7rem;">Limpar</button>
+              <span class="group-count" id="gr-chat-count">0</span>
+            </div>
           </div>
           <div id="gr-chat-log" style="padding:12px; max-height:240px; overflow-y:auto; display:flex; flex-direction:column; gap:8px; flex:1;"></div>
           <form id="gr-chat-form" style="display:flex; gap:6px; padding:10px; border-top:1px solid var(--rule); background:var(--paper);">
@@ -690,7 +702,17 @@
       </div>
       <div class="fl-group">
         <input id="cg-desc" type="text" placeholder=" " />
-        <label for="cg-desc">Descrição (ex: IFPE Fortaleza — 93 alunos)</label>
+        <label for="cg-desc">Descrição (opcional)</label>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <div class="trip-field">
+          <label for="cg-start">Início GPS (opcional)</label>
+          <input id="cg-start" type="datetime-local" style="font-size:0.78rem;" />
+        </div>
+        <div class="trip-field">
+          <label for="cg-end">Fim GPS (opcional)</label>
+          <input id="cg-end" type="datetime-local" style="font-size:0.78rem;" />
+        </div>
       </div>
       <div style="display:flex; gap:8px; justify-content:flex-end;">
         <button type="button" class="btn-subtle" id="cancel-create-group">Cancelar</button>
@@ -1497,10 +1519,38 @@
       } catch { showToast("Erro ao traçar rota."); }
     });
 
-    // --- AUTH ---
+    // --- AUTH (SHA-256 + Avatar + Optional Firebase) ---
     let authMode = "login";
+    let pendingAvatarData = "";
     const getUsers = () => { try { return JSON.parse(localStorage.getItem(USERS_KEY) || "{}"); } catch { return {}; } };
     const setUsers = (u) => localStorage.setItem(USERS_KEY, JSON.stringify(u));
+
+    async function hashPass(str) {
+      if (window.crypto && crypto.subtle) {
+        const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+        return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
+      }
+      return btoa(str);
+    }
+
+    document.getElementById("auth-avatar").addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) { pendingAvatarData = ""; return; }
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const c = document.createElement("canvas");
+          c.width = 64; c.height = 64;
+          const ctx = c.getContext("2d");
+          const s = Math.min(img.width, img.height);
+          ctx.drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, 64, 64);
+          pendingAvatarData = c.toDataURL("image/jpeg", 0.72);
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
 
     function updateAuthUI() {
       const isReg = authMode === "register";
@@ -1509,6 +1559,7 @@
       document.getElementById("auth-toggle").textContent = isReg ? "Já tem conta? Entrar" : "Não tem conta? Cadastrar";
       document.getElementById("wrap-name").style.display = isReg ? "block" : "none";
       document.getElementById("wrap-email").style.display = isReg ? "block" : "none";
+      document.getElementById("wrap-avatar").style.display = isReg ? "block" : "none";
       document.getElementById("auth-err").textContent = "";
       document.querySelectorAll("#auth-form input").forEach(el => el.classList.remove("invalid"));
     }
@@ -1528,15 +1579,16 @@
       [userEl, passEl, nameEl, emailEl].forEach(el => el.classList.remove("invalid"));
       err.textContent = "";
 
+      const hashed = await hashPass(pass);
       if (authMode === "register") {
         if (!name || !email || !user || !pass) { err.textContent = "Preencha todos os campos."; return; }
         if (users[user]) { userEl.classList.add("invalid"); err.textContent = "Usuário já existe."; return; }
-        users[user] = { name, email, pass: btoa(pass) };
+        users[user] = { name, email, pass: hashed, avatar: pendingAvatarData || "" };
         setUsers(users);
       } else {
         const rec = users[user];
         const saved = typeof rec === "string" ? rec : rec?.pass;
-        if (!user || !pass || !rec || saved !== btoa(pass)) {
+        if (!user || !pass || !rec || (saved !== hashed && saved !== btoa(pass))) {
           userEl.classList.add("invalid"); passEl.classList.add("invalid");
           err.textContent = "Usuário ou senha inválidos.";
           return;
@@ -1685,7 +1737,18 @@
       document.getElementById("gr-code").textContent = g.code;
       document.getElementById("gr-role-badge").textContent = isResp ? "Responsável" : "Participante";
       document.getElementById("gr-set-fence").style.display = isResp ? "inline-block" : "none";
+      document.getElementById("gr-broadcast").style.display = isResp ? "inline-block" : "none";
+      document.getElementById("gr-schedule-bar").style.display = isResp ? "flex" : "none";
+      document.getElementById("gr-clear-chat").style.display = isResp ? "inline-block" : "none";
       document.getElementById("gr-add-member-bar").style.display = isResp ? "flex" : "none";
+      if (isResp) {
+        document.getElementById("gr-start").value = g.schedule?.start || "";
+        document.getElementById("gr-end").value = g.schedule?.end || "";
+      }
+      const inWin = isWithinSchedule(g);
+      document.getElementById("gr-sched-status").textContent = g.schedule?.start
+        ? (inWin ? "● Ativo agora" : "○ Agendado (privado)")
+        : "Sempre ativo";
       document.getElementById("gr-member-count").textContent = g.members.length;
       document.getElementById("gr-chat-count").textContent = g.chat.length;
 
@@ -1704,7 +1767,7 @@
       }
 
       for (const m of g.members) {
-        const hasLoc = Array.isArray(m.coords);
+        const hasLoc = Array.isArray(m.coords) && isWithinSchedule(g);
         let outside = false;
         if (hasLoc) {
           online++;
@@ -1714,22 +1777,47 @@
           }
           if (groupLayer) {
             const color = outside ? "#b91c1c" : (m.role === "Responsável" ? "#18181b" : "#d94e28");
-            L.circleMarker(m.coords, { radius: 8, color: "#fff", weight: 2, fillColor: color, fillOpacity: 1 })
-              .bindPopup(`<strong>${m.user}</strong> (${m.role})${outside ? "<br><span style='color:#b91c1c'>FORA DA ÁREA SEGURA!</span>" : ""}`)
-              .addTo(groupLayer);
+            const popupHtml = `<strong>${m.user}</strong> (${m.role})${outside ? "<br><span style='color:#b91c1c'>FORA DA ÁREA SEGURA!</span>" : ""}`;
+            if (m.avatar) {
+              const icon = L.divIcon({
+                className: "",
+                html: `<div style="width:32px;height:32px;border-radius:50%;border:2.5px solid ${color};overflow:hidden;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,0.3);"><img src="${m.avatar}" style="width:100%;height:100%;object-fit:cover;"/></div>`,
+                iconSize: [32, 32], iconAnchor: [16, 16]
+              });
+              L.marker(m.coords, { icon }).bindPopup(popupHtml).addTo(groupLayer);
+            } else {
+              L.circleMarker(m.coords, { radius: 8, color: "#fff", weight: 2, fillColor: color, fillOpacity: 1 })
+                .bindPopup(popupHtml).addTo(groupLayer);
+            }
           }
         }
         const li = document.createElement("li");
         li.className = "row";
+        const avatarHtml = m.avatar
+          ? `<img src="${m.avatar}" alt="" style="width:24px;height:24px;border-radius:50%;object-fit:cover;flex-shrink:0;" />`
+          : `<span style="width:8px; height:8px; border-radius:50%; background:${outside ? "var(--danger)" : (hasLoc ? "var(--done)" : "var(--ink-3)")}; flex-shrink:0;"></span>`;
+        const locateBtn = hasLoc ? `<button type="button" class="btn-subtle loc-btn" style="padding:3px 7px; font-size:0.7rem;">Mapa</button>` : "";
+        const pingBtn = (isResp && m.user !== me) ? `<button type="button" class="btn-subtle ping-btn" style="padding:3px 7px; font-size:0.7rem;" title="Notificar">🔔</button>` : "";
         const govBtn = (isResp && m.user !== me)
           ? `<button type="button" class="btn-subtle gov-btn" data-user="${m.user}" style="padding:3px 7px; font-size:0.7rem;">${m.role === "Responsável" ? "- Resp" : "+ Resp"}</button>`
           : "";
         li.innerHTML = `
-          <span style="width:8px; height:8px; border-radius:50%; background:${outside ? "var(--danger)" : (hasLoc ? "var(--done)" : "var(--ink-3)")}; flex-shrink:0;"></span>
+          ${avatarHtml}
           <span class="row-label"><strong>${m.user}</strong> <span style="color:var(--ink-3); font-size:0.78rem;">(${m.role})</span></span>
-          ${govBtn}
+          ${locateBtn}${pingBtn}${govBtn}
           <span class="group-count" style="color:${outside ? "var(--danger)" : "var(--ink-2)"};">${outside ? "FORA!" : (hasLoc ? "GPS OK" : "Offline")}</span>
         `;
+        const lb = li.querySelector(".loc-btn");
+        if (lb) lb.addEventListener("click", () => { if (groupMap && m.coords) groupMap.setView(m.coords, 17); });
+        const pb = li.querySelector(".ping-btn");
+        if (pb) pb.addEventListener("click", async () => {
+          const msg = prompt(`Notificação direta para ${m.user}:`);
+          if (!msg) return;
+          if (!Array.isArray(g.alerts)) g.alerts = [];
+          g.alerts.push({ id: "al_" + Date.now(), to: m.user, from: me, text: msg });
+          await saveGroups();
+          showToast(`Notificação enviada para ${m.user}.`);
+        });
         const gb = li.querySelector(".gov-btn");
         if (gb) {
           gb.addEventListener("click", async () => {
@@ -1815,7 +1903,49 @@
     });
 
     // PWA Service Worker + Version Polling
-    const CURRENT_VERSION = "5.1.0";
+    const CURRENT_VERSION = "6.0.0";
+
+    function isWithinSchedule(g) {
+      if (!g.schedule || (!g.schedule.start && !g.schedule.end)) return true;
+      const now = Date.now();
+      const s = g.schedule.start ? new Date(g.schedule.start).getTime() : 0;
+      const e = g.schedule.end ? new Date(g.schedule.end).getTime() : Infinity;
+      return now >= s && now <= e;
+    }
+
+    document.getElementById("gr-save-schedule").addEventListener("click", async () => {
+      const g = activeGroup();
+      if (!g) return;
+      g.schedule = {
+        start: document.getElementById("gr-start").value,
+        end: document.getElementById("gr-end").value
+      };
+      await saveGroups();
+      renderGroupRoom();
+      showToast("Janela de GPS atualizada!");
+    });
+
+    document.getElementById("gr-broadcast").addEventListener("click", async () => {
+      const g = activeGroup();
+      if (!g) return;
+      const msg = prompt(`Aviso em massa para o grupo "${g.name}":`);
+      if (!msg) return;
+      if (!Array.isArray(g.alerts)) g.alerts = [];
+      g.alerts.push({ id: "al_" + Date.now(), to: "ALL", from: currentUser(), text: msg });
+      g.chat.push({ user: currentUser(), role: "Aviso Geral", text: `📢 ${msg}`, time: new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) });
+      await saveGroups();
+      renderGroupRoom();
+      showToast("Aviso enviado para todo o grupo!");
+    });
+
+    document.getElementById("gr-clear-chat").addEventListener("click", async () => {
+      const g = activeGroup();
+      if (!g) return;
+      g.chat = [];
+      await saveGroups();
+      renderGroupRoom();
+      showToast("Bate-papo limpo.");
+    });
 
     // Dark Mode
     function applyTheme(t) {
@@ -1876,13 +2006,17 @@
       e.preventDefault();
       const name = document.getElementById("cg-name").value.trim();
       if (!name) return;
+      const uRec = getUsers()[currentUser()];
       const g = {
         code: genCode6(),
         name,
         desc: document.getElementById("cg-desc").value.trim(),
+        schedule: { start: document.getElementById("cg-start").value, end: document.getElementById("cg-end").value },
         fence: null,
-        members: [{ user: currentUser(), role: "Responsável", coords: null }],
-        chat: []
+        members: [{ user: currentUser(), role: "Responsável", coords: null, avatar: uRec?.avatar || "" }],
+        chat: [],
+        splits: [],
+        alerts: []
       };
       await loadGroups();
       groupsDB.unshift(g);
