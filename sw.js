@@ -1,4 +1,4 @@
-const CACHE_NAME = "traveldo-v6.0.0";
+const CACHE_NAME = "traveldo-v6.1.0";
 const ASSETS = ["./", "./index.html", "./manifest.json", "./version.json", "./icon.svg", "./firebase-config.js"];
 
 self.addEventListener("install", (e) => {
