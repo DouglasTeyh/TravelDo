@@ -3,9 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TravelDo v6.1.0</title>
+  <title>TravelDo v6.2.0</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
   <meta name="theme-color" content="#18181b" />
   <script src="./firebase-config.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -541,8 +543,9 @@
     <div class="nav-inner">
       <div class="nav-left">
         <button type="button" class="nav-back" id="nav-back">← Voltar</button>
+        <img src="./icon.svg" alt="TravelDo" width="24" height="24" style="border-radius:6px; display:block;" />
         <span class="brand" id="nav-brand">TravelDo</span>
-        <span class="mod-pill" id="app-version" style="font-size:0.66rem;">v6.1.0</span>
+        <span class="mod-pill" id="app-version" style="font-size:0.66rem;">v6.2.0</span>
       </div>
 
       <nav class="nav-center" id="nav-pages" aria-label="Módulos">
@@ -895,11 +898,27 @@
   <!-- STANDALONE AUTH SCREEN (ISOLATED — NOTHING RENDERED BEHIND) -->
   <main id="auth-overlay" style="min-height:100vh; display:grid; place-items:center; padding:24px; background:var(--paper);">
     <form class="modal-card" id="auth-form" novalidate>
-      <div>
-        <div style="font-family:'JetBrains Mono',monospace; font-size:0.72rem; color:var(--ink-3); text-transform:uppercase; letter-spacing:0.06em; margin-bottom:4px;">TravelDo</div>
-        <h2 id="auth-heading" style="font-size:1.35rem; letter-spacing:-0.02em;">Entrar</h2>
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+        <div>
+          <div style="display:flex; align-items:center; gap:8px; margin-bottom:4px;">
+            <img src="./icon.svg" alt="TravelDo" width="24" height="24" style="border-radius:6px; display:block;" />
+            <span style="font-family:'JetBrains Mono',monospace; font-size:0.72rem; color:var(--ink-3); text-transform:uppercase; letter-spacing:0.06em;">TravelDo</span>
+          </div>
+          <h2 id="auth-heading" style="font-size:1.35rem; letter-spacing:-0.02em;">Entrar</h2>
+        </div>
+        <span id="auth-mode-pill" class="mod-pill" style="font-size:0.68rem;">Modo local (este navegador)</span>
       </div>
       <div style="display:flex; flex-direction:column; gap:12px;">
+        <div class="fl-group" id="wrap-avatar" style="display:none; text-align:center;">
+          <div style="display:flex; flex-direction:column; align-items:center; gap:6px;">
+            <div id="avatar-preview" role="button" tabindex="0" title="Escolher foto de perfil" style="width:72px; height:72px; border-radius:50%; overflow:hidden; cursor:pointer; border:2px solid var(--rule-strong); display:grid; place-items:center;"></div>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <label for="auth-avatar" style="position:static; transform:none; font-size:0.76rem; font-weight:600; color:var(--accent); cursor:pointer; pointer-events:auto;">Escolher foto</label>
+              <button type="button" id="clear-avatar" class="btn-subtle" style="display:none; padding:2px 8px; font-size:0.7rem;">Remover</button>
+            </div>
+            <input id="auth-avatar" type="file" accept="image/*" style="display:none;" />
+          </div>
+        </div>
         <div class="fl-group" id="wrap-name" style="display:none;">
           <input id="auth-name" type="text" placeholder=" " autocomplete="name" />
           <label for="auth-name">Nome completo</label>
@@ -907,10 +926,6 @@
         <div class="fl-group" id="wrap-email" style="display:none;">
           <input id="auth-email" type="email" placeholder=" " autocomplete="email" />
           <label for="auth-email">E-mail</label>
-        </div>
-        <div class="fl-group" id="wrap-avatar" style="display:none;">
-          <label style="position:static; transform:none; font-size:0.74rem; display:block; margin-bottom:4px; color:var(--ink-2);">Foto de perfil (opcional)</label>
-          <input id="auth-avatar" type="file" accept="image/*" style="padding:8px; font-size:0.82rem;" />
         </div>
         <div class="fl-group">
           <input id="auth-user" type="text" placeholder=" " autocomplete="username" required />
@@ -940,6 +955,47 @@
 
   <script>
     const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+    const AVATAR_COLORS = ["#2563eb", "#0d9488", "#4f46e5", "#d97706", "#e11d48", "#059669"];
+    function pickAvatarColor(user) {
+      const s = String(user || "traveldo");
+      let h = 0;
+      for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+      return AVATAR_COLORS[h % AVATAR_COLORS.length];
+    }
+    function avatarSvg(color, size = 24) {
+      return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 24 24" style="display:block;border-radius:50%;background:${esc(color)};flex-shrink:0;"><circle cx="12" cy="8.5" r="3.5" fill="#ffffff"/><path d="M5.5 20.5c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6" fill="#ffffff"/></svg>`;
+    }
+    let fb = null;
+    async function initFirebaseIfConfigured() {
+      const cfg = window.TRAVELDO_FIREBASE_CONFIG;
+      const pill = document.getElementById("auth-mode-pill");
+      if (!cfg || !cfg.apiKey) {
+        if (pill) pill.textContent = "Modo local (este navegador)";
+        return null;
+      }
+      try {
+        const [{ initializeApp }, authMod, fsMod] = await Promise.all([
+          import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js"),
+          import("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js"),
+          import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js")
+        ]);
+        const app = initializeApp(cfg);
+        fb = {
+          auth: authMod.getAuth(app),
+          db: fsMod.getFirestore(app),
+          authMod,
+          fsMod
+        };
+        if (pill) {
+          pill.textContent = "Firebase Cloud";
+          pill.style.color = "var(--done)";
+        }
+        return fb;
+      } catch {
+        if (pill) pill.textContent = "Modo local (este navegador)";
+        return null;
+      }
+    }
     const DB_KEY = "traveldo_db_v4";
     const USERS_KEY = "pm_users_v1";
     const SESSION_KEY = "pm_session_user";
@@ -957,6 +1013,12 @@
     }
 
     async function loadDB() {
+      if (fb && fb.auth.currentUser) {
+        try {
+          const snap = await fb.fsMod.getDoc(fb.fsMod.doc(fb.db, "users", fb.auth.currentUser.uid));
+          if (snap.exists() && Array.isArray(snap.data().lists)) return { lists: snap.data().lists };
+        } catch {}
+      }
       try {
         const res = await fetch(API_URL, { cache: "no-store" });
         if (res.ok) {
@@ -977,6 +1039,11 @@
 
     async function saveDB() {
       localStorage.setItem(DB_KEY, JSON.stringify(db));
+      if (fb && fb.auth.currentUser) {
+        try {
+          await fb.fsMod.setDoc(fb.fsMod.doc(fb.db, "users", fb.auth.currentUser.uid), { lists: db.lists }, { merge: true });
+        } catch {}
+      }
       if (useServerJson) {
         try {
           await fetch(API_URL, {
@@ -1520,7 +1587,7 @@
       } catch { showToast("Erro ao traçar rota."); }
     });
 
-    // --- AUTH (SHA-256 + Avatar + Optional Firebase) ---
+    // --- AUTH (SHA-256 + Circular Avatar + Optional Firebase) ---
     let authMode = "login";
     let pendingAvatarData = "";
     const getUsers = () => { try { return JSON.parse(localStorage.getItem(USERS_KEY) || "{}"); } catch { return {}; } };
@@ -1534,19 +1601,47 @@
       return btoa(str);
     }
 
+    function renderAvatarPreview() {
+      const box = document.getElementById("avatar-preview");
+      const clearBtn = document.getElementById("clear-avatar");
+      if (!box) return;
+      const userVal = document.getElementById("auth-user")?.value.trim().toLowerCase() || "traveldo";
+      if (pendingAvatarData) {
+        box.innerHTML = `<img src="${pendingAvatarData}" alt="Avatar" style="width:100%;height:100%;object-fit:cover;" />`;
+        if (clearBtn) clearBtn.style.display = "inline-block";
+      } else {
+        box.innerHTML = avatarSvg(pickAvatarColor(userVal), 72);
+        if (clearBtn) clearBtn.style.display = "none";
+      }
+    }
+
+    function resetAvatarDraft() {
+      pendingAvatarData = "";
+      const inp = document.getElementById("auth-avatar");
+      if (inp) inp.value = "";
+      renderAvatarPreview();
+    }
+
+    document.getElementById("avatar-preview").addEventListener("click", () => document.getElementById("auth-avatar").click());
+    document.getElementById("clear-avatar").addEventListener("click", resetAvatarDraft);
+    document.getElementById("auth-user").addEventListener("input", () => {
+      if (authMode === "register" && !pendingAvatarData) renderAvatarPreview();
+    });
+
     document.getElementById("auth-avatar").addEventListener("change", (e) => {
       const file = e.target.files?.[0];
-      if (!file) { pendingAvatarData = ""; return; }
+      if (!file) { resetAvatarDraft(); return; }
       const reader = new FileReader();
       reader.onload = () => {
         const img = new Image();
         img.onload = () => {
           const c = document.createElement("canvas");
-          c.width = 64; c.height = 64;
+          c.width = 96; c.height = 96;
           const ctx = c.getContext("2d");
           const s = Math.min(img.width, img.height);
-          ctx.drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, 64, 64);
-          pendingAvatarData = c.toDataURL("image/jpeg", 0.72);
+          ctx.drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, 96, 96);
+          pendingAvatarData = c.toDataURL("image/jpeg", 0.78);
+          renderAvatarPreview();
         };
         img.src = reader.result;
       };
@@ -1563,6 +1658,7 @@
       document.getElementById("wrap-avatar").style.display = isReg ? "block" : "none";
       document.getElementById("auth-err").textContent = "";
       document.querySelectorAll("#auth-form input").forEach(el => el.classList.remove("invalid"));
+      resetAvatarDraft();
     }
 
     document.getElementById("auth-toggle").addEventListener("click", () => {
@@ -1580,21 +1676,44 @@
       [userEl, passEl, nameEl, emailEl].forEach(el => el.classList.remove("invalid"));
       err.textContent = "";
 
-      const hashed = await hashPass(pass);
-      if (authMode === "register") {
-        if (!name || !email || !user || !pass) { err.textContent = "Preencha todos os campos."; return; }
-        if (users[user]) { userEl.classList.add("invalid"); err.textContent = "Usuário já existe."; return; }
-        users[user] = { name, email, pass: hashed, avatar: pendingAvatarData || "" };
-        setUsers(users);
-      } else {
-        const rec = users[user];
-        const saved = typeof rec === "string" ? rec : rec?.pass;
-        if (!user || !pass || !rec || (saved !== hashed && saved !== btoa(pass))) {
+      const avatarColor = pickAvatarColor(user);
+      if (fb) {
+        try {
+          if (authMode === "register") {
+            if (!name || !email || !user || !pass) { err.textContent = "Preencha todos os campos."; return; }
+            const cred = await fb.authMod.createUserWithEmailAndPassword(fb.auth, email, pass);
+            await fb.fsMod.setDoc(fb.fsMod.doc(fb.db, "users", cred.user.uid), {
+              user, name, email, avatar: pendingAvatarData || "", avatarColor
+            });
+            users[user] = { name, email, pass: await hashPass(pass), avatar: pendingAvatarData || "", avatarColor };
+            setUsers(users);
+          } else {
+            const loginId = user.includes("@") ? user : (users[user]?.email || user);
+            await fb.authMod.signInWithEmailAndPassword(fb.auth, loginId, pass);
+          }
+        } catch (ex) {
           userEl.classList.add("invalid"); passEl.classList.add("invalid");
-          err.textContent = "Usuário ou senha inválidos.";
+          err.textContent = ex?.message || "Falha no login Firebase.";
           return;
         }
+      } else {
+        const hashed = await hashPass(pass);
+        if (authMode === "register") {
+          if (!name || !email || !user || !pass) { err.textContent = "Preencha todos os campos."; return; }
+          if (users[user]) { userEl.classList.add("invalid"); err.textContent = "Usuário já existe."; return; }
+          users[user] = { name, email, pass: hashed, avatar: pendingAvatarData || "", avatarColor };
+          setUsers(users);
+        } else {
+          const rec = users[user];
+          const saved = typeof rec === "string" ? rec : rec?.pass;
+          if (!user || !pass || !rec || (saved !== hashed && saved !== btoa(pass))) {
+            userEl.classList.add("invalid"); passEl.classList.add("invalid");
+            err.textContent = "Usuário ou senha inválidos.";
+            return;
+          }
+        }
       }
+      resetAvatarDraft();
       localStorage.setItem(SESSION_KEY, user);
       document.getElementById("auth-overlay").style.display = "none";
       document.getElementById("app-shell").style.display = "block";
@@ -1603,8 +1722,10 @@
       showHome();
     });
 
-    document.getElementById("logout-btn").addEventListener("click", () => {
+    document.getElementById("logout-btn").addEventListener("click", async () => {
+      if (fb) { try { await fb.authMod.signOut(fb.auth); } catch {} }
       localStorage.removeItem(SESSION_KEY);
+      resetAvatarDraft();
       document.getElementById("app-shell").style.display = "none";
       document.getElementById("auth-overlay").style.display = "grid";
       document.getElementById("auth-pass").value = "";
@@ -1627,6 +1748,13 @@
     function currentUser() { return localStorage.getItem(SESSION_KEY) || "anon"; }
 
     async function loadGroups() {
+      if (fb) {
+        try {
+          const snap = await fb.fsMod.getDocs(fb.fsMod.collection(fb.db, "groups"));
+          groupsDB = snap.docs.map(d => d.data());
+          return groupsDB;
+        } catch {}
+      }
       try {
         const res = await fetch(GROUPS_API, { cache: "no-store" });
         if (res.ok) {
@@ -1643,6 +1771,11 @@
 
     async function saveGroups() {
       localStorage.setItem(GROUPS_KEY, JSON.stringify(groupsDB));
+      if (fb) {
+        try {
+          await Promise.all(groupsDB.map(g => fb.fsMod.setDoc(fb.fsMod.doc(fb.db, "groups", g.code), g)));
+        } catch {}
+      }
       try {
         await fetch(GROUPS_API, {
           method: "POST",
@@ -1678,13 +1811,13 @@
         card.innerHTML = `
           <div class="list-card-top">
             <div>
-              <h3>${g.name}</h3>
-              <div class="list-card-sub">${g.desc || "Grupo de viagem"}</div>
+              <h3>${esc(g.name)}</h3>
+              <div class="list-card-sub">${esc(g.desc || "Grupo de viagem")}</div>
             </div>
-            <span class="mod-pill" style="color:var(--accent); font-weight:700;">${g.code}</span>
+            <span class="mod-pill" style="color:var(--accent); font-weight:700;">${esc(g.code)}</span>
           </div>
           <div class="mod-pills">
-            <span class="mod-pill">${myRole}</span>
+            <span class="mod-pill">${esc(myRole)}</span>
             <span class="mod-pill">${g.members.length} membros</span>
           </div>
         `;
@@ -1770,6 +1903,7 @@
       for (const m of g.members) {
         const hasLoc = Array.isArray(m.coords) && isWithinSchedule(g);
         let outside = false;
+        const mColor = m.avatarColor || pickAvatarColor(m.user);
         if (hasLoc) {
           online++;
           pts.push(m.coords);
@@ -1778,33 +1912,31 @@
           }
           if (groupLayer) {
             const color = outside ? "#b91c1c" : (m.role === "Responsável" ? "#18181b" : "#d94e28");
-            const popupHtml = `<strong>${m.user}</strong> (${m.role})${outside ? "<br><span style='color:#b91c1c'>FORA DA ÁREA SEGURA!</span>" : ""}`;
-            if (m.avatar) {
-              const icon = L.divIcon({
-                className: "",
-                html: `<div style="width:32px;height:32px;border-radius:50%;border:2.5px solid ${color};overflow:hidden;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,0.3);"><img src="${m.avatar}" style="width:100%;height:100%;object-fit:cover;"/></div>`,
-                iconSize: [32, 32], iconAnchor: [16, 16]
-              });
-              L.marker(m.coords, { icon }).bindPopup(popupHtml).addTo(groupLayer);
-            } else {
-              L.circleMarker(m.coords, { radius: 8, color: "#fff", weight: 2, fillColor: color, fillOpacity: 1 })
-                .bindPopup(popupHtml).addTo(groupLayer);
-            }
+            const popupHtml = `<strong>${esc(m.user)}</strong> (${esc(m.role)})${outside ? "<br><span style='color:#b91c1c'>FORA DA ÁREA SEGURA!</span>" : ""}`;
+            const pinContent = m.avatar
+              ? `<img src="${m.avatar}" style="width:100%;height:100%;object-fit:cover;"/>`
+              : avatarSvg(mColor, 32);
+            const icon = L.divIcon({
+              className: "",
+              html: `<div style="width:32px;height:32px;border-radius:50%;border:2.5px solid ${color};overflow:hidden;background:${esc(mColor)};box-shadow:0 2px 6px rgba(0,0,0,0.3);display:grid;place-items:center;">${pinContent}</div>`,
+              iconSize: [32, 32], iconAnchor: [16, 16]
+            });
+            L.marker(m.coords, { icon }).bindPopup(popupHtml).addTo(groupLayer);
           }
         }
         const li = document.createElement("li");
         li.className = "row";
         const avatarHtml = m.avatar
           ? `<img src="${m.avatar}" alt="" style="width:24px;height:24px;border-radius:50%;object-fit:cover;flex-shrink:0;" />`
-          : `<span style="width:8px; height:8px; border-radius:50%; background:${outside ? "var(--danger)" : (hasLoc ? "var(--done)" : "var(--ink-3)")}; flex-shrink:0;"></span>`;
+          : avatarSvg(mColor, 24);
         const locateBtn = hasLoc ? `<button type="button" class="btn-subtle loc-btn" style="padding:3px 7px; font-size:0.7rem;">Mapa</button>` : "";
         const pingBtn = (isResp && m.user !== me) ? `<button type="button" class="btn-subtle ping-btn" style="padding:3px 7px; font-size:0.7rem;" title="Notificar">🔔</button>` : "";
         const govBtn = (isResp && m.user !== me)
-          ? `<button type="button" class="btn-subtle gov-btn" data-user="${m.user}" style="padding:3px 7px; font-size:0.7rem;">${m.role === "Responsável" ? "- Resp" : "+ Resp"}</button>`
+          ? `<button type="button" class="btn-subtle gov-btn" data-user="${esc(m.user)}" style="padding:3px 7px; font-size:0.7rem;">${m.role === "Responsável" ? "- Resp" : "+ Resp"}</button>`
           : "";
         li.innerHTML = `
           ${avatarHtml}
-          <span class="row-label"><strong>${m.user}</strong> <span style="color:var(--ink-3); font-size:0.78rem;">(${m.role})</span></span>
+          <span class="row-label"><strong>${esc(m.user)}</strong> <span style="color:var(--ink-3); font-size:0.78rem;">(${esc(m.role)})</span></span>
           ${locateBtn}${pingBtn}${govBtn}
           <span class="group-count" style="color:${outside ? "var(--danger)" : "var(--ink-2)"};">${outside ? "FORA!" : (hasLoc ? "GPS OK" : "Offline")}</span>
         `;
@@ -1853,7 +1985,7 @@
       if (!Array.isArray(g.splits)) g.splits = [];
       const pickBox = document.getElementById("gs-members-pick");
       pickBox.innerHTML = g.members.map(m =>
-        `<label style="display:inline-flex; align-items:center; gap:5px; padding:4px 8px; border:1px solid var(--rule); border-radius:6px; cursor:pointer;"><input type="checkbox" value="${m.user}" checked /> ${m.user}</label>`
+        `<label style="display:inline-flex; align-items:center; gap:5px; padding:4px 8px; border:1px solid var(--rule); border-radius:6px; cursor:pointer;"><input type="checkbox" value="${esc(m.user)}" checked /> ${esc(m.user)}</label>`
       ).join("");
 
       const totalSplit = g.splits.reduce((a, s) => a + Number(s.val || 0), 0);
@@ -1868,11 +2000,11 @@
         li.style.cssText = "flex-direction:column; align-items:stretch; gap:8px; padding:10px 4px;";
         const badges = sp.participants.map(p => {
           const paid = (sp.paidBy || []).includes(p);
-          return `<button type="button" class="btn-subtle split-pay-btn" data-sid="${sp.id}" data-user="${p}" style="padding:3px 8px; font-size:0.72rem; border-color:${paid ? "var(--done)" : "var(--accent)"}; color:${paid ? "var(--done)" : "var(--accent)"};">${p}: ${paid ? "Pago" : "Deve " + fmtBRL(share)}</button>`;
+          return `<button type="button" class="btn-subtle split-pay-btn" data-sid="${esc(sp.id)}" data-user="${esc(p)}" style="padding:3px 8px; font-size:0.72rem; border-color:${paid ? "var(--done)" : "var(--accent)"}; color:${paid ? "var(--done)" : "var(--accent)"};">${esc(p)}: ${paid ? "Pago" : "Deve " + fmtBRL(share)}</button>`;
         }).join("");
         li.innerHTML = `
           <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-            <span><strong>${sp.desc}</strong> <span style="color:var(--ink-3); font-size:0.78rem;">(pago por ${sp.payer})</span></span>
+            <span><strong>${esc(sp.desc)}</strong> <span style="color:var(--ink-3); font-size:0.78rem;">(pago por ${esc(sp.payer)})</span></span>
             <strong style="font-family:'JetBrains Mono',monospace; font-size:0.84rem;">${fmtBRL(sp.val)} • ${fmtBRL(share)}/p</strong>
           </div>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">${badges}</div>
@@ -1897,14 +2029,23 @@
       p.type = p.type === "password" ? "text" : "password";
     });
 
-    document.getElementById("forgot-pass").addEventListener("click", () => {
+    document.getElementById("forgot-pass").addEventListener("click", async () => {
       const email = prompt("Informe seu e-mail cadastrado para recuperar a senha:");
       if (!email) return;
-      showToast(`Código de recuperação enviado para ${email} (configure Firebase para envio real).`);
+      if (fb) {
+        try {
+          await fb.authMod.sendPasswordResetEmail(fb.auth, email.trim());
+          showToast(`E-mail de redefinição enviado para ${email}!`);
+        } catch (ex) {
+          showToast(ex?.message || "Erro ao enviar e-mail de recuperação.");
+        }
+      } else {
+        showToast(`Modo local: configure firebase-config.js para envio real para ${email}.`);
+      }
     });
 
     // PWA Service Worker + Version Polling
-    const CURRENT_VERSION = "6.1.0";
+    const CURRENT_VERSION = "6.2.0";
 
     function isWithinSchedule(g) {
       if (!g.schedule || (!g.schedule.start && !g.schedule.end)) return true;
@@ -2014,7 +2155,7 @@
         desc: document.getElementById("cg-desc").value.trim(),
         schedule: { start: document.getElementById("cg-start").value, end: document.getElementById("cg-end").value },
         fence: null,
-        members: [{ user: currentUser(), role: "Responsável", coords: null, avatar: uRec?.avatar || "" }],
+        members: [{ user: currentUser(), role: "Responsável", coords: null, avatar: uRec?.avatar || "", avatarColor: uRec?.avatarColor || pickAvatarColor(currentUser()) }],
         chat: [],
         splits: [],
         alerts: []
@@ -2040,8 +2181,9 @@
       const g = groupsDB.find(x => x.code === code);
       if (!g) { document.getElementById("jg-err").textContent = "Código não encontrado."; return; }
       const me = currentUser();
+      const uRec = getUsers()[me];
       if (!g.members.some(m => m.user === me)) {
-        g.members.push({ user: me, role: "Participante", coords: null });
+        g.members.push({ user: me, role: "Participante", coords: null, avatar: uRec?.avatar || "", avatarColor: uRec?.avatarColor || pickAvatarColor(me) });
         await saveGroups();
       }
       document.getElementById("join-group-form").reset();
@@ -2099,7 +2241,8 @@
       const u = document.getElementById("gr-add-user").value.trim().toLowerCase();
       if (!g || !u) return;
       if (!g.members.some(m => m.user === u)) {
-        g.members.push({ user: u, role: "Participante", coords: null });
+        const uRec = getUsers()[u];
+        g.members.push({ user: u, role: "Participante", coords: null, avatar: uRec?.avatar || "", avatarColor: uRec?.avatarColor || pickAvatarColor(u) });
         await saveGroups();
         renderGroupRoom();
       }
@@ -2122,6 +2265,7 @@
     });
 
     (async () => {
+      await initFirebaseIfConfigured();
       if (localStorage.getItem(SESSION_KEY)) {
         document.getElementById("auth-overlay").style.display = "none";
         document.getElementById("app-shell").style.display = "block";
